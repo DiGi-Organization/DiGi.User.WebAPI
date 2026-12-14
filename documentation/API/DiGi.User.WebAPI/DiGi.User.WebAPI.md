@@ -43,6 +43,22 @@ The email of the identity the token is issued for\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The signed token string, or null when the manager, its active key or the email is missing\.
 
+<a name='DiGi.User.WebAPI.Create.UserAccessTokenString()'></a>
+
+## Create\.UserAccessTokenString\(\) Method
+
+Creates the secret of a new personal access token: [Prefix](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.Prefix 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.Prefix') followed by [SecretByteCount](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.SecretByteCount 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.SecretByteCount') cryptographically random bytes as unpadded Base64url\.
+
+The secret is shown to its owner once and never stored; only [AccessTokenHash\(string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.AccessTokenHash(string) 'DiGi\.User\.WebAPI\.Query\.AccessTokenHash\(string\)') of it is.
+
+```csharp
+public static string UserAccessTokenString();
+```
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The secret\.
+
 <a name='DiGi.User.WebAPI.Modify'></a>
 
 ## Modify Class
@@ -86,6 +102,52 @@ public static class Query
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
+
+<a name='DiGi.User.WebAPI.Query.AccessTokenHash(string)'></a>
+
+## Query\.AccessTokenHash\(string\) Method
+
+Hashes a personal access token secret for storage and lookup: SHA\-256 of its UTF\-8 bytes, as lowercase hex\.
+
+An unsalted hash is enough here, unlike for a password: the secret is 256 random bits, so it cannot be guessed from its hash, and an unsalted hash is what lets a presented token be found by one unique-index lookup.
+
+```csharp
+public static string? AccessTokenHash(string? accessToken);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Query.AccessTokenHash(string).accessToken'></a>
+
+`accessToken` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The secret, prefix included\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The hash, or null when the secret is null or blank\.
+
+<a name='DiGi.User.WebAPI.Query.AccessTokenString(string)'></a>
+
+## Query\.AccessTokenString\(string\) Method
+
+Reads the personal access token secret from an `Authorization` header value: `Bearer` followed by a value carrying [Prefix](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.Prefix 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.Prefix')\.
+
+A session JWT, a header in another scheme, and a value without the prefix all answer null, so a route never sends a session token to the access token lookup.
+
+```csharp
+public static string? AccessTokenString(string? authorizationHeader);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Query.AccessTokenString(string).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The secret, or null\.
 
 <a name='DiGi.User.WebAPI.Query.TryGetUserName(string,string)'></a>
 

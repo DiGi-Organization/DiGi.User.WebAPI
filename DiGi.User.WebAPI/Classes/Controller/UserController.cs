@@ -5,8 +5,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -135,6 +138,156 @@ namespace DiGi.User.WebAPI.Classes
 
             Serilog.Modify.Log("Settings changed for {Email}", userEmail);
             return Content(json, "application/json");
+        }
+
+        /// <summary>
+        /// Lists the active personal access tokens of the authenticated user - not revoked, not expired - newest first. The secrets are never returned; they cannot be, as only their hashes are stored.
+        /// <para>Session only: the route sits behind <c>[Authorize]</c>, which accepts the one-hour session JWT and never a personal access token, so a token cannot be used to manage tokens.</para>
+        /// </summary>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/> containing the token descriptions, or an authorization error, or 500 when they could not be read.</returns>
+        [HttpGet("accesstokens", Name = $"{nameof(UserController)}_{nameof(GetAccessTokensAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(typeof(List<UserAccessToken>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetAccessTokensAsync(CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(GetAccessTokensAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            List<UserAccessToken>? userAccessTokens = await userPostgreSQLConverter.GetUserAccessTokensAsync(userEmail, cancellationToken: cancellationToken);
+            if (userAccessTokens is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Access tokens could not be read");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+
+            return Content(Core.Convert.ToSystem_String(userAccessTokens) ?? "[]", "application/json");
+        }
+
+        /// <summary>
+        /// Creates a personal access token for the authenticated user: a long-lived, revocable credential limited to one scope, for a script or an AI model to read data as this user without the one-hour session.
+        /// <para>The secret is returned once, in <c>Token</c>, and never again: only its SHA-256 hash is stored (<see cref="Query.AccessTokenHash(string?)"/>). Every token expires - after <see cref="Constants.AccessToken.LifetimeDays_Default"/> days unless the body asks for 1 to <see cref="Constants.AccessToken.LifetimeDays_Maximum"/> - and a user holds at most <see cref="Constants.AccessToken.ActiveTokenCount_Maximum"/> active tokens.</para>
+        /// <para>Session only (<c>[Authorize]</c>): a personal access token can never create another.</para>
+        /// </summary>
+        /// <param name="userAccessTokenParameter">The name, lifetime and scope of the new token.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/> containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored.</returns>
+        [HttpPost("accesstokens", Name = $"{nameof(UserController)}_{nameof(CreateAccessTokenAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> CreateAccessTokenAsync([FromBody] UserAccessTokenParameter? userAccessTokenParameter, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(CreateAccessTokenAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            string? name = userAccessTokenParameter?.Name?.Trim();
+            if (string.IsNullOrEmpty(name) || name.Length > Constants.AccessToken.NameMaxLength || name.Any(char.IsControl))
+            {
+                return BadRequest(new { Message = $"Give the token a name of 1 to {Constants.AccessToken.NameMaxLength} characters." });
+            }
+
+            int days = userAccessTokenParameter?.Days ?? Constants.AccessToken.LifetimeDays_Default;
+            if (days < 1 || days > Constants.AccessToken.LifetimeDays_Maximum)
+            {
+                return BadRequest(new { Message = $"The lifetime must be 1 to {Constants.AccessToken.LifetimeDays_Maximum} days." });
+            }
+
+            string scope = userAccessTokenParameter?.Scope ?? DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead;
+            if (scope != DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead)
+            {
+                return BadRequest(new { Message = "Unknown scope." });
+            }
+
+            List<UserAccessToken>? userAccessTokens = await userPostgreSQLConverter.GetUserAccessTokensAsync(userEmail, cancellationToken: cancellationToken);
+            if (userAccessTokens is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Access tokens could not be read");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+
+            if (userAccessTokens.Count >= Constants.AccessToken.ActiveTokenCount_Maximum)
+            {
+                return Conflict(new { Message = $"At most {Constants.AccessToken.ActiveTokenCount_Maximum} active tokens; revoke one first." });
+            }
+
+            DateTimeOffset createdAt = DateTimeOffset.UtcNow;
+            UserAccessToken userAccessToken = new(Guid.NewGuid(), name, scope, createdAt, createdAt.AddDays(days), null);
+
+            string accessTokenString = Create.UserAccessTokenString();
+
+            // The insert re-checks the limit in the same statement, so a false here after the count above is a concurrent
+            // create (or a user row that disappeared), not a database failure.
+            if (!await userPostgreSQLConverter.InsertUserAccessTokenAsync(userEmail, userAccessToken, Query.AccessTokenHash(accessTokenString), Constants.AccessToken.ActiveTokenCount_Maximum, cancellationToken: cancellationToken))
+            {
+                return Conflict(new { Message = $"At most {Constants.AccessToken.ActiveTokenCount_Maximum} active tokens; revoke one first." });
+            }
+
+            Serilog.Modify.Log("Access token {Id} created for {Email}, scope {Scope}, {Days} day(s)", userAccessToken.Id, userEmail, scope, days);
+
+            JsonObject jsonObject = new()
+            {
+                ["Token"] = accessTokenString,
+                ["AccessToken"] = JsonNode.Parse(Core.Convert.ToSystem_String(userAccessToken) ?? "{}")
+            };
+
+            return Content(jsonObject.ToJsonString(), "application/json");
+        }
+
+        /// <summary>
+        /// Revokes one personal access token of the authenticated user; every later request carrying it is refused. A token of another user is never matched, so it answers 404 like an unknown one.
+        /// <para>Session only (<c>[Authorize]</c>).</para>
+        /// </summary>
+        /// <param name="id">The identifier of the token.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/>: 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session.</returns>
+        [HttpDelete("accesstokens", Name = $"{nameof(UserController)}_{nameof(RevokeAccessTokenAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RevokeAccessTokenAsync([FromQuery(Name = "id")] Guid? id, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(RevokeAccessTokenAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            // Nullable binding on purpose: an absent or unreadable id must be refused rather than read as Guid.Empty.
+            if (id is not Guid id_Value || id_Value == Guid.Empty)
+            {
+                return BadRequest();
+            }
+
+            if (!await userPostgreSQLConverter.RevokeUserAccessTokenAsync(userEmail, id_Value, cancellationToken: cancellationToken))
+            {
+                return NotFound();
+            }
+
+            Serilog.Modify.Log("Access token {Id} revoked by {Email}", id_Value, userEmail);
+            return Ok(new { Message = "Token revoked." });
         }
 
         // This endpoint generates the token based on Email

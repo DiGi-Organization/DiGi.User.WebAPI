@@ -95,6 +95,11 @@ namespace DiGi.User.WebAPI
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "No {Type} configured. Place {FileName} beside the assembly. Login denies every request until it is present.", nameof(UserPostgreSQLConverter), PostgreSQL.Constants.FileName.PostgreSQL_Main);
                 serviceCollection.AddSingleton(new UserPostgreSQLConverter(null));
             }
+
+            // Personal access tokens are opaque, not JWTs, so the bearer pipeline above never accepts one; only the routes
+            // of other extensions that take this validator do, for the scope they name. A converter without connection
+            // data makes every lookup answer null, so the tokens deny by default like login does.
+            serviceCollection.AddSingleton<DiGi.WebAPI.Interfaces.IAccessTokenValidator>(serviceProvider => new Classes.UserAccessTokenValidator(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
         }
     }
 }

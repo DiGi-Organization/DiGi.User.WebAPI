@@ -3,6 +3,128 @@
 ## DiGi\.User\.WebAPI\.Classes Namespace
 ### Classes
 
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenParameter'></a>
+
+## UserAccessTokenParameter Class
+
+The body of `POST user/accesstokens`: what the signed\-in user asks a new personal access token to be\.
+
+```csharp
+public class UserAccessTokenParameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserAccessTokenParameter
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenParameter.Days'></a>
+
+## UserAccessTokenParameter\.Days Property
+
+Gets or sets the lifetime of the token in days, from 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum'); null for [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default')\.
+
+```csharp
+public System.Nullable<int> Days { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenParameter.Name'></a>
+
+## UserAccessTokenParameter\.Name Property
+
+Gets or sets the label of the token, such as the name of the tool that will use it\. Required\.
+
+```csharp
+public string? Name { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenParameter.Scope'></a>
+
+## UserAccessTokenParameter\.Scope Property
+
+Gets or sets the scope of the token, one of [DiGi\.WebAPI\.Constants\.AccessTokenScope](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope 'DiGi\.WebAPI\.Constants\.AccessTokenScope'); null for [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead')\.
+
+```csharp
+public string? Scope { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator'></a>
+
+## UserAccessTokenValidator Class
+
+Resolves personal access tokens against the `user_access_tokens` table, for the extensions that accept them on a route \([DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')\)\.
+
+Registered as a singleton by [InitializeAsync\(this IServiceCollection\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Modify.InitializeAsync(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection) 'DiGi\.User\.WebAPI\.Modify\.InitializeAsync\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)'). Every denial - no token, an unknown, revoked or expired one, one of another scope, or a database that cannot be reached - answers null, which the route turns into 401: the lookup fails closed.
+
+```csharp
+public class UserAccessTokenValidator : DiGi.WebAPI.Interfaces.IAccessTokenValidator
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserAccessTokenValidator
+
+Implements [DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator')
+### Constructors
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.UserAccessTokenValidator(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter)'></a>
+
+## UserAccessTokenValidator\(UserPostgreSQLConverter\) Constructor
+
+Initializes a new instance of the [UserAccessTokenValidator](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserAccessTokenValidator 'DiGi\.User\.WebAPI\.Classes\.UserAccessTokenValidator') class\.
+
+```csharp
+public UserAccessTokenValidator(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.UserAccessTokenValidator(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).userPostgreSQLConverter'></a>
+
+`userPostgreSQLConverter` [DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter')
+
+The converter the tokens are read through\.
+### Methods
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken)'></a>
+
+## UserAccessTokenValidator\.EmailAsync\(string, string, CancellationToken\) Method
+
+Resolves the personal access token in an `Authorization: Bearer` header to the email of its owner, for one scope\.
+
+```csharp
+public System.Threading.Tasks.Task<string?> EmailAsync(string? authorizationHeader, string scope, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or null\.
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).scope'></a>
+
+`scope` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The scope the calling route requires; a token issued for another scope is refused\.
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.EmailAsync(string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+Implements [EmailAsync\(string, string, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator.emailasync#digi-webapi-interfaces-iaccesstokenvalidator-emailasync(system-string-system-string-system-threading-cancellationtoken) 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator\.EmailAsync\(System\.String,System\.String,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope\.
+
 <a name='DiGi.User.WebAPI.Classes.UserController'></a>
 
 ## UserController Class
@@ -48,6 +170,60 @@ The token revocation store used for terminating sessions\.
 
 The converter used to read users and their credentials from PostgreSQL\.
 ### Methods
+
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken)'></a>
+
+## UserController\.CreateAccessTokenAsync\(UserAccessTokenParameter, CancellationToken\) Method
+
+Creates a personal access token for the authenticated user: a long\-lived, revocable credential limited to one scope, for a script or an AI model to read data as this user without the one\-hour session\.
+
+The secret is returned once, in `Token`, and never again: only its SHA-256 hash is stored ([AccessTokenHash\(string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.AccessTokenHash(string) 'DiGi\.User\.WebAPI\.Query\.AccessTokenHash\(string\)')). Every token expires - after [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default') days unless the body asks for 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum') - and a user holds at most [ActiveTokenCount\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.ActiveTokenCount_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.ActiveTokenCount\_Maximum') active tokens.
+
+Session only (`[Authorize]`): a personal access token can never create another.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter? userAccessTokenParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken).userAccessTokenParameter'></a>
+
+`userAccessTokenParameter` [UserAccessTokenParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserAccessTokenParameter 'DiGi\.User\.WebAPI\.Classes\.UserAccessTokenParameter')
+
+The name, lifetime and scope of the new token\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetAccessTokensAsync(System.Threading.CancellationToken)'></a>
+
+## UserController\.GetAccessTokensAsync\(CancellationToken\) Method
+
+Lists the active personal access tokens of the authenticated user \- not revoked, not expired \- newest first\. The secrets are never returned; they cannot be, as only their hashes are stored\.
+
+Session only: the route sits behind `[Authorize]`, which accepts the one-hour session JWT and never a personal access token, so a token cannot be used to manage tokens.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetAccessTokensAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetAccessTokensAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the token descriptions, or an authorization error, or 500 when they could not be read\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.GetProtectedDataAsync(System.Threading.CancellationToken)'></a>
 
@@ -160,6 +336,35 @@ public Microsoft.AspNetCore.Mvc.IActionResult Refresh();
 #### Returns
 [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the new token, or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.RevokeAccessTokenAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken)'></a>
+
+## UserController\.RevokeAccessTokenAsync\(Nullable\<Guid\>, CancellationToken\) Method
+
+Revokes one personal access token of the authenticated user; every later request carrying it is refused\. A token of another user is never matched, so it answers 404 like an unknown one\.
+
+Session only (`[Authorize]`).
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RevokeAccessTokenAsync(System.Nullable<System.Guid> id, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.RevokeAccessTokenAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The identifier of the token\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.RevokeAccessTokenAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings,System.Threading.CancellationToken)'></a>
 
