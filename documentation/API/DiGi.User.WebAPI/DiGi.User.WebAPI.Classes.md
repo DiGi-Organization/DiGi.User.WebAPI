@@ -160,3 +160,77 @@ public Microsoft.AspNetCore.Mvc.IActionResult Refresh();
 #### Returns
 [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the new token, or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings,System.Threading.CancellationToken)'></a>
+
+## UserController\.SetSettingsAsync\(UserSettings, CancellationToken\) Method
+
+Changes the settings of the authenticated user \- today, their first and last name \- and returns the stored record\.
+
+The user changed is the one whose email the presented token carries, so a caller can only ever change itself. Only the names are written ([DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserNamesAsync\(System\.String,System\.String,System\.String,System\.Int32,System\.Threading\.CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter.setusernamesasync#digi-user-postgresql-classes-userpostgresqlconverter-setusernamesasync(system-string-system-string-system-string-system-int32-system-threading-cancellationtoken) 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter\.SetUserNamesAsync\(System\.String,System\.String,System\.String,System\.Int32,System\.Threading\.CancellationToken\)')); the level and the credential cannot be reached from here.
+
+Each name is trimmed and a blank one is cleared. A name longer than [UserNameMaxLength](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.Default.UserNameMaxLength 'DiGi\.User\.WebAPI\.Constants\.Default\.UserNameMaxLength') characters, or holding a control character, is refused with 400 and nothing is written ([TryGetUserName\(string, string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.TryGetUserName(string,string) 'DiGi\.User\.WebAPI\.Query\.TryGetUserName\(string, string\)')).
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings? userSettings, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings,System.Threading.CancellationToken).userSettings'></a>
+
+`userSettings` [UserSettings](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserSettings 'DiGi\.User\.WebAPI\.Classes\.UserSettings')
+
+The new settings\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the stored user, a bad request, a not found result, or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserSettings'></a>
+
+## UserSettings Class
+
+The settings a signed\-in user changes about themselves through `POST /user/settings`: today, their first and last name\.
+
+These two property names are the wire contract of that endpoint and must match `DiGi.User.WebAPI.UI.Classes.UserSettingsParameter`, which relays them over HTTP: nothing checks them at compile time, so diff them by hand whenever either moves (Coding - WebAPI Contracts, section 5).
+
+The email, the level and the credential are deliberately absent: the user is the one the bearer token names, and nothing here can change who that is or what they may do.
+
+```csharp
+public class UserSettings
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserSettings
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserSettings.FirstName'></a>
+
+## UserSettings\.FirstName Property
+
+Gets or sets the first name; blank or null clears it\.
+
+```csharp
+public string? FirstName { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserSettings.LastName'></a>
+
+## UserSettings\.LastName Property
+
+Gets or sets the last name; blank or null clears it\.
+
+```csharp
+public string? LastName { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')

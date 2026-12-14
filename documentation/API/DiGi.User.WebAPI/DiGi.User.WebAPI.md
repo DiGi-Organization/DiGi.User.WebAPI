@@ -75,3 +75,43 @@ The [Microsoft\.Extensions\.DependencyInjection\.IServiceCollection](https://lea
 #### Returns
 [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')  
 A [System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task') representing the asynchronous operation\.
+
+<a name='DiGi.User.WebAPI.Query'></a>
+
+## Query Class
+
+```csharp
+public static class Query
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
+### Methods
+
+<a name='DiGi.User.WebAPI.Query.TryGetUserName(string,string)'></a>
+
+## Query\.TryGetUserName\(string, string\) Method
+
+Normalizes a submitted first or last name and says whether it can be stored\.
+
+The value is trimmed, and a blank one becomes null (the name is cleared). It is refused when it is longer than [UserNameMaxLength](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.Default.UserNameMaxLength 'DiGi\.User\.WebAPI\.Constants\.Default\.UserNameMaxLength') after trimming, or holds a control character - a line break or a tab in a name would break every page and file that shows it on one line.
+
+```csharp
+public static bool TryGetUserName(string? value, out string? userName);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Query.TryGetUserName(string,string).value'></a>
+
+`value` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The submitted name\. This value can be null\.
+
+<a name='DiGi.User.WebAPI.Query.TryGetUserName(string,string).userName'></a>
+
+`userName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name to store: trimmed, or null to clear it\. Null when the value is refused\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the value can be stored; false when it is refused\.

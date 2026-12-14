@@ -83,6 +83,60 @@ namespace DiGi.User.WebAPI.Classes
             return Content(json, "application/json");
         }
 
+        /// <summary>
+        /// Changes the settings of the authenticated user - today, their first and last name - and returns the stored record.
+        /// <para>The user changed is the one whose email the presented token carries, so a caller can only ever change itself. Only the names are written (<see cref="UserPostgreSQLConverter.SetUserNamesAsync(string?, string?, string?, int, CancellationToken)"/>); the level and the credential cannot be reached from here.</para>
+        /// <para>Each name is trimmed and a blank one is cleared. A name longer than <see cref="Constants.Default.UserNameMaxLength"/> characters, or holding a control character, is refused with 400 and nothing is written (<see cref="Query.TryGetUserName(string?, out string?)"/>).</para>
+        /// </summary>
+        /// <param name="userSettings">The new settings.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/> containing the stored user, a bad request, a not found result, or an authorization error.</returns>
+        [HttpPost("settings", Name = $"{nameof(UserController)}_{nameof(SetSettingsAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(typeof(User.Classes.User), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> SetSettingsAsync([FromBody] Classes.UserSettings? userSettings, CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(SetSettingsAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            if (userSettings is null || !Query.TryGetUserName(userSettings.FirstName, out string? firstName) || !Query.TryGetUserName(userSettings.LastName, out string? lastName))
+            {
+                return BadRequest();
+            }
+
+            if (userPostgreSQLConverter is null)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "No {Type} available", nameof(UserPostgreSQLConverter));
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+
+            if (!await userPostgreSQLConverter.SetUserNamesAsync(userEmail, firstName, lastName, cancellationToken: cancellationToken))
+            {
+                return NotFound();
+            }
+
+            User.Classes.User? user = await userPostgreSQLConverter.GetUserByEmailAsync(userEmail, cancellationToken: cancellationToken);
+
+            string? json = Core.Convert.ToSystem_String(user);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return NotFound();
+            }
+
+            Serilog.Modify.Log("Settings changed for {Email}", userEmail);
+            return Content(json, "application/json");
+        }
+
         // This endpoint generates the token based on Email
         /// <summary>
         /// Authenticates a user against the credential stored in PostgreSQL and generates a JWT security token carrying a
