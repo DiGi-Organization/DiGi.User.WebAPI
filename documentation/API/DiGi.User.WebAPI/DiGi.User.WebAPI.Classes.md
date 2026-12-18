@@ -202,6 +202,64 @@ A cancellation token that can be used by other objects or threads to receive not
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored\.
 
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken)'></a>
+
+## UserController\.CreateModelAsync\(UserModelParameter, CancellationToken\) Method
+
+Connects an AI model to the authenticated user's account: a cloud service with an encrypted key, or a model on the user's own computer\. It is never the default at first\.
+
+Needs a fresh session (a password entered within [FreshMinutes](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.Session.FreshMinutes 'DiGi\.User\.WebAPI\.Constants\.Session\.FreshMinutes') minutes), and is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter? userModelParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken).userModelParameter'></a>
+
+`userModelParameter` [UserModelParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserModelParameter 'DiGi\.User\.WebAPI\.Classes\.UserModelParameter')
+
+The connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was added, 400 for an invalid value, 401 without a session, 403 for a session that is not fresh or a call of an AI model, 404 when the account does not exist, 409 when the name or the identifier is taken or the account has the maximum, 500 when it could not be stored\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.DeleteModelAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken)'></a>
+
+## UserController\.DeleteModelAsync\(Nullable\<Guid\>, CancellationToken\) Method
+
+Deletes a connection of the authenticated user with its encrypted key\. A connection of another account answers 404 like an unknown one\.
+
+Needs a fresh session, and is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> DeleteModelAsync(System.Nullable<System.Guid> id, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.DeleteModelAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.DeleteModelAsync(System.Nullable_System.Guid_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was deleted, 400 without an identifier, 401 without a session, 403 for a session that is not fresh or a call of an AI model, 404 when this account has no such connection\.
+
 <a name='DiGi.User.WebAPI.Classes.UserController.GetAccessTokensAsync(System.Threading.CancellationToken)'></a>
 
 ## UserController\.GetAccessTokensAsync\(CancellationToken\) Method
@@ -224,6 +282,81 @@ A cancellation token that can be used by other objects or threads to receive not
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the token descriptions, or an authorization error, or 500 when they could not be read\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetAssistantAccessAsync(System.Threading.CancellationToken)'></a>
+
+## UserController\.GetAssistantAccessAsync\(CancellationToken\) Method
+
+Says which AI models the DiGi assistants may answer the authenticated user with\. The operator sets it per account in the GIS tray; it is Off until then\.
+
+A caller that gets no 200 answer has to treat the account as Off.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetAssistantAccessAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetAssistantAccessAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing `AssistantAccess` as the number of [DiGi\.User\.Enums\.AssistantAccess](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.assistantaccess 'DiGi\.User\.Enums\.AssistantAccess'), or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetModelsAsync(System.Threading.CancellationToken)'></a>
+
+## UserController\.GetModelsAsync\(CancellationToken\) Method
+
+Lists the AI models the authenticated user connected, in the order they were added\. A key is never returned, only its last characters\.
+
+Session only, like every route of this group: a personal access token is refused.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetModelsAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetModelsAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the connections, 401 without a session, or 500 when they could not be read\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetModelSecretAsync(System.Guid,System.Threading.CancellationToken)'></a>
+
+## UserController\.GetModelSecretAsync\(Guid, CancellationToken\) Method
+
+Returns the encrypted key of a cloud connection of the authenticated user, for one call of the web server, and notes the time of that use\.
+
+It is useless without the web server's secret, and a browser never needs it. It is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetModelSecretAsync(System.Guid id, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetModelSecretAsync(System.Guid,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetModelSecretAsync(System.Guid,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the [DiGi\.User\.Classes\.UserModelKey](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usermodelkey 'DiGi\.User\.Classes\.UserModelKey'), 401 without a session, 403 for a call of an AI model, 404 when this account has no such connection or it has no key\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.GetProtectedDataAsync(System.Threading.CancellationToken)'></a>
 
@@ -253,7 +386,7 @@ An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us
 
 ## UserController\.GetSession\(\) Method
 
-Introspects the current session, returning the identity and token metadata of the presented token\.
+Introspects the current session, returning the identity and token metadata of the presented token, and in `AuthTime` when the user last signed in with their password \(null for a token issued before this was recorded\)\.
 
 ```csharp
 public Microsoft.AspNetCore.Mvc.IActionResult GetSession();
@@ -329,6 +462,8 @@ The presented [System\.IdentityModel\.Tokens\.Jwt\.JwtSecurityToken](https://lea
 
 Issues a new token for the identity of the presented token, starting an independent session; the presented token remains valid until its own expiration\.
 
+The time of the last sign-in with a password is copied unchanged, so refreshing never makes a session fresh.
+
 ```csharp
 public Microsoft.AspNetCore.Mvc.IActionResult Refresh();
 ```
@@ -366,6 +501,76 @@ A cancellation token that can be used by other objects or threads to receive not
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session\.
 
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelDefaultAsync(System.Guid,System.Nullable_bool_,System.Threading.CancellationToken)'></a>
+
+## UserController\.SetModelDefaultAsync\(Guid, Nullable\<bool\>, CancellationToken\) Method
+
+Makes a connection of the authenticated user the one new chats start with, in place of any other, or takes that away from it, so that new chats start with DiGi's model again\.
+
+Needs a fresh session, and is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> SetModelDefaultAsync(System.Guid id, System.Nullable<bool> isDefault=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelDefaultAsync(System.Guid,System.Nullable_bool_,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelDefaultAsync(System.Guid,System.Nullable_bool_,System.Threading.CancellationToken).isDefault'></a>
+
+`isDefault` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+False to take the default away; absent or true to set it\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelDefaultAsync(System.Guid,System.Nullable_bool_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was set, 401 without a session, 403 for a session that is not fresh or a call of an AI model, 404 when this account has no such connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelTestResultAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelTestParameter,System.Threading.CancellationToken)'></a>
+
+## UserController\.SetModelTestResultAsync\(Guid, UserModelTestParameter, CancellationToken\) Method
+
+Stores the outcome of a test the web server made of a connection of the authenticated user, with the present time\.
+
+It needs no fresh session, because a user may test a connection at any time, and is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> SetModelTestResultAsync(System.Guid id, DiGi.User.WebAPI.Classes.UserModelTestParameter? userModelTestParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelTestResultAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelTestParameter,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelTestResultAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelTestParameter,System.Threading.CancellationToken).userModelTestParameter'></a>
+
+`userModelTestParameter` [UserModelTestParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserModelTestParameter 'DiGi\.User\.WebAPI\.Classes\.UserModelTestParameter')
+
+The outcome\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.SetModelTestResultAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelTestParameter,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was stored, 400 for a missing or unknown outcome, 401 without a session, 403 for a call of an AI model, 404 when this account has no such connection\.
+
 <a name='DiGi.User.WebAPI.Classes.UserController.SetSettingsAsync(DiGi.User.WebAPI.Classes.UserSettings,System.Threading.CancellationToken)'></a>
 
 ## UserController\.SetSettingsAsync\(UserSettings, CancellationToken\) Method
@@ -396,6 +601,238 @@ A cancellation token that can be used by other objects or threads to receive not
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the stored user, a bad request, a not found result, or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UpdateModelAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken)'></a>
+
+## UserController\.UpdateModelAsync\(Guid, UserModelParameter, CancellationToken\) Method
+
+Changes the name and the model of a connection of the authenticated user and, when the body holds one, replaces its key\. The kind, the service and the machine never change\.
+
+Needs a fresh session, and is closed to AI models.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> UpdateModelAsync(System.Guid id, DiGi.User.WebAPI.Classes.UserModelParameter? userModelParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UpdateModelAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The identifier of the connection\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UpdateModelAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken).userModelParameter'></a>
+
+`userModelParameter` [UserModelParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserModelParameter 'DiGi\.User\.WebAPI\.Classes\.UserModelParameter')
+
+The new name and model, and the new encrypted key or null to keep the stored one\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UpdateModelAsync(System.Guid,DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was changed, 400 for an invalid value, 401 without a session, 403 for a session that is not fresh or a call of an AI model, 404 when this account has no such connection, 409 when the name is taken, 500 when it could not be stored\.
+
+<a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter'></a>
+
+## UserModelKeyParameter Class
+
+The encrypted API key inside a [UserModelParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserModelParameter 'DiGi\.User\.WebAPI\.Classes\.UserModelParameter')\.
+
+```csharp
+public class UserModelKeyParameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserModelKeyParameter
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter.Encrypted'></a>
+
+## UserModelKeyParameter\.Encrypted Property
+
+Gets or sets the AES\-256\-GCM ciphertext followed by its 16\-byte tag, as Base64\.
+
+```csharp
+public string? Encrypted { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter.Hint'></a>
+
+## UserModelKeyParameter\.Hint Property
+
+Gets or sets the last characters of the key, at most [KeyHintMaxLength](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.UserModel.KeyHintMaxLength 'DiGi\.User\.WebAPI\.Constants\.UserModel\.KeyHintMaxLength'), by which the user recognises it\.
+
+```csharp
+public string? Hint { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter.Nonce'></a>
+
+## UserModelKeyParameter\.Nonce Property
+
+Gets or sets the 12\-byte nonce, as Base64\.
+
+```csharp
+public string? Nonce { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter.Version'></a>
+
+## UserModelKeyParameter\.Version Property
+
+Gets or sets the number of the web server's secret the key was encrypted with, from 1\.
+
+```csharp
+public int Version { get; set; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter'></a>
+
+## UserModelParameter Class
+
+The body of `POST user/models` and `POST user/models/{id}/update`: an AI model the signed\-in user connects or changes\.
+
+The web server sends it, after it encrypted the key. The key itself never reaches this service.
+
+```csharp
+public class UserModelParameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserModelParameter
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Id'></a>
+
+## UserModelParameter\.Id Property
+
+Gets or sets the identifier of a new connection\. The web server chooses it, because the encrypted key is bound to it\. Ignored by an update, which reads it from the path\.
+
+```csharp
+public System.Nullable<System.Guid> Id { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Key'></a>
+
+## UserModelParameter\.Key Property
+
+Gets or sets the encrypted key\. Required for a new cloud connection; null in an update keeps the stored key\.
+
+```csharp
+public DiGi.User.WebAPI.Classes.UserModelKeyParameter? Key { get; set; }
+```
+
+#### Property Value
+[UserModelKeyParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserModelKeyParameter 'DiGi\.User\.WebAPI\.Classes\.UserModelKeyParameter')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Kind'></a>
+
+## UserModelParameter\.Kind Property
+
+Gets or sets where the model runs\. Ignored by an update: it never changes\.
+
+```csharp
+public DiGi.User.Enums.UserModelKind Kind { get; set; }
+```
+
+#### Property Value
+[DiGi\.User\.Enums\.UserModelKind](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodelkind 'DiGi\.User\.Enums\.UserModelKind')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Model'></a>
+
+## UserModelParameter\.Model Property
+
+Gets or sets the model, as the service or the local program names it\. Required\.
+
+```csharp
+public string? Model { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Name'></a>
+
+## UserModelParameter\.Name Property
+
+Gets or sets the name the user gives the connection, unique within the account\. Required\.
+
+```csharp
+public string? Name { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.NodeId'></a>
+
+## UserModelParameter\.NodeId Property
+
+Gets or sets the machine the model runs on; null for a cloud service\. Ignored by an update\.
+
+```csharp
+public System.Nullable<System.Guid> NodeId { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelParameter.Provider'></a>
+
+## UserModelParameter\.Provider Property
+
+Gets or sets the name of the cloud service; null for a model on the user's own computer\. Ignored by an update: the encrypted key is bound to it\.
+
+```csharp
+public string? Provider { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserModelTestParameter'></a>
+
+## UserModelTestParameter Class
+
+The body of `POST user/models/{id}/test`: the outcome of a test the web server made\.
+
+```csharp
+public class UserModelTestParameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserModelTestParameter
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserModelTestParameter.TestResult'></a>
+
+## UserModelTestParameter\.TestResult Property
+
+Gets or sets the outcome\. Required\.
+
+```csharp
+public System.Nullable<DiGi.User.Enums.UserModelTestResult> TestResult { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[DiGi\.User\.Enums\.UserModelTestResult](https://learn.microsoft.com/en-us/dotnet/api/digi.user.enums.usermodeltestresult 'DiGi\.User\.Enums\.UserModelTestResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 <a name='DiGi.User.WebAPI.Classes.UserSettings'></a>
 

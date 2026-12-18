@@ -133,6 +133,32 @@ public static class Session
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Session
 ### Fields
 
+<a name='DiGi.User.WebAPI.Constants.Session.FreshMinutes'></a>
+
+## Session\.FreshMinutes Field
+
+How long after the password was entered a session counts as fresh, in minutes\. Changes that could hand the account's data or money to somebody else need a fresh session \([IsSessionFresh\(this ClaimsPrincipal, int, Nullable&lt;DateTimeOffset&gt;\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_) 'DiGi\.User\.WebAPI\.Query\.IsSessionFresh\(this System\.Security\.Claims\.ClaimsPrincipal, int, System\.Nullable\<System\.DateTimeOffset\>\)')\)\.
+
+```csharp
+public const int FreshMinutes = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.Session.SubjectHeaderName'></a>
+
+## Session\.SubjectHeaderName Field
+
+The request header by which a DiGi host marks a call made for an AI model rather than by the user\. It can only lower what a request may do\.
+
+```csharp
+public const string SubjectHeaderName = "X-DiGi-Subject";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.User.WebAPI.Constants.Session.TokenLifetime'></a>
 
 ## Session\.TokenLifetime Field
@@ -145,3 +171,120 @@ public static readonly TimeSpan TokenLifetime;
 
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel'></a>
+
+## UserModel Class
+
+Holds the limits of the AI models a user connects \([DiGi\.User\.Classes\.UserModel](https://learn.microsoft.com/en-us/dotnet/api/digi.user.classes.usermodel 'DiGi\.User\.Classes\.UserModel')\)\.
+
+```csharp
+public static class UserModel
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserModel
+### Fields
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.Count_Maximum'></a>
+
+## UserModel\.Count\_Maximum Field
+
+The most connections one account may have\.
+
+```csharp
+public const int Count_Maximum = 10;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.KeyEncryptedByteCount_Maximum'></a>
+
+## UserModel\.KeyEncryptedByteCount\_Maximum Field
+
+The largest encrypted key, in bytes, the tag included\.
+
+```csharp
+public const int KeyEncryptedByteCount_Maximum = 2048;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.KeyHintMaxLength'></a>
+
+## UserModel\.KeyHintMaxLength Field
+
+The most characters of a key that may be stored in the clear\.
+
+```csharp
+public const int KeyHintMaxLength = 4;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.KeyNonceByteCount'></a>
+
+## UserModel\.KeyNonceByteCount Field
+
+The size of the nonce of an encrypted key, in bytes\.
+
+```csharp
+public const int KeyNonceByteCount = 12;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.KeyTagByteCount'></a>
+
+## UserModel\.KeyTagByteCount Field
+
+The size of the authentication tag at the end of an encrypted key, in bytes\.
+
+```csharp
+public const int KeyTagByteCount = 16;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.ModelMaxLength'></a>
+
+## UserModel\.ModelMaxLength Field
+
+The longest name of a model, in characters\.
+
+```csharp
+public const int ModelMaxLength = 200;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.NameMaxLength'></a>
+
+## UserModel\.NameMaxLength Field
+
+The longest name of a connection, in characters\.
+
+```csharp
+public const int NameMaxLength = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.ProviderMaxLength'></a>
+
+## UserModel\.ProviderMaxLength Field
+
+The longest name of a cloud service, in characters\.
+
+```csharp
+public const int ProviderMaxLength = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

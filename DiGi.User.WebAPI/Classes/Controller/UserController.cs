@@ -20,7 +20,7 @@ namespace DiGi.User.WebAPI.Classes
     /// </summary>
     [ApiController]
     [Route("[controller]")]
-    public class UserController : DiGi.WebAPI.Classes.WebAPIController
+    public partial class UserController : DiGi.WebAPI.Classes.WebAPIController
     {
         private readonly DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager;
 
@@ -290,6 +290,32 @@ namespace DiGi.User.WebAPI.Classes
             return Ok(new { Message = "Token revoked." });
         }
 
+        /// <summary>
+        /// Says which AI models the DiGi assistants may answer the authenticated user with. The operator sets it per account in the GIS tray; it is Off until then.
+        /// <para>A caller that gets no 200 answer has to treat the account as Off.</para>
+        /// </summary>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/> containing <c>AssistantAccess</c> as the number of <see cref="User.Enums.AssistantAccess"/>, or an authorization error.</returns>
+        [HttpGet("assistantaccess", Name = $"{nameof(UserController)}_{nameof(GetAssistantAccessAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetAssistantAccessAsync(CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(GetAssistantAccessAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            int assistantAccess = (int)await userPostgreSQLConverter.GetAssistantAccessAsync(userEmail, cancellationToken: cancellationToken);
+            return Content(new JsonObject { ["AssistantAccess"] = assistantAccess }.ToJsonString(), "application/json");
+        }
+
         // This endpoint generates the token based on Email
         /// <summary>
         /// Authenticates a user against the credential stored in PostgreSQL and generates a JWT security token carrying a
@@ -334,7 +360,7 @@ namespace DiGi.User.WebAPI.Classes
                 return Unauthorized();
             }
 
-            string? tokenString = securityKeyManager.TokenString(userLogin.Email);
+            string? tokenString = securityKeyManager.TokenString(userLogin.Email, DateTimeOffset.UtcNow);
             if (tokenString is null)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Token could not be issued for {Email}", userLogin.Email);
@@ -346,7 +372,7 @@ namespace DiGi.User.WebAPI.Classes
         }
 
         /// <summary>
-        /// Introspects the current session, returning the identity and token metadata of the presented token.
+        /// Introspects the current session, returning the identity and token metadata of the presented token, and in <c>AuthTime</c> when the user last signed in with their password (null for a token issued before this was recorded).
         /// </summary>
         /// <returns>An <see cref="IActionResult"/> containing the session information, or an authorization error.</returns>
         [HttpGet("session", Name = $"{nameof(UserController)}_{nameof(GetSession)}")]
@@ -367,12 +393,14 @@ namespace DiGi.User.WebAPI.Classes
                 Email = User.FindFirst(ClaimTypes.Email)?.Value,
                 Jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value,
                 IssuedAt = new DateTimeOffset(jwtSecurityToken.IssuedAt, TimeSpan.Zero),
-                ExpiresAt = new DateTimeOffset(jwtSecurityToken.ValidTo, TimeSpan.Zero)
+                ExpiresAt = new DateTimeOffset(jwtSecurityToken.ValidTo, TimeSpan.Zero),
+                AuthTime = User.AuthenticatedAt()
             });
         }
 
         /// <summary>
         /// Issues a new token for the identity of the presented token, starting an independent session; the presented token remains valid until its own expiration.
+        /// <para>The time of the last sign-in with a password is copied unchanged, so refreshing never makes a session fresh.</para>
         /// </summary>
         /// <returns>An <see cref="IActionResult"/> containing the new token, or an authorization error.</returns>
         [HttpPost("session/refresh", Name = $"{nameof(UserController)}_{nameof(Refresh)}")]
@@ -389,7 +417,8 @@ namespace DiGi.User.WebAPI.Classes
                 return Unauthorized();
             }
 
-            string? tokenString = securityKeyManager.TokenString(email);
+            // The time of the password, not of this refresh: a token without it stays without it.
+            string? tokenString = securityKeyManager.TokenString(email, User.AuthenticatedAt());
             if (tokenString is null)
             {
                 return StatusCode(500);
