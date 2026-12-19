@@ -396,6 +396,31 @@ public Microsoft.AspNetCore.Mvc.IActionResult GetSession();
 [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the session information, or an authorization error\.
 
+<a name='DiGi.User.WebAPI.Classes.UserController.GetSharedDataWriterAsync(System.Threading.CancellationToken)'></a>
+
+## UserController\.GetSharedDataWriterAsync\(CancellationToken\) Method
+
+Says whether the authenticated account may write shared data\. The operator switches it on per account in the GIS tray; it is off until then\.
+
+The value is read from the database at the moment of asking, with no cache, so a switch-off shows in the very next answer.
+
+A missing account, a missing column or a database error answers false, and a caller that gets no 200 answer has to treat the account as unable to write.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetSharedDataWriterAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.GetSharedDataWriterAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing `SharedDataWriter` as a boolean, or an authorization error\.
+
 <a name='DiGi.User.WebAPI.Classes.UserController.LoginAsync(DiGi.User.Classes.UserLogin,System.Threading.CancellationToken)'></a>
 
 ## UserController\.LoginAsync\(UserLogin, CancellationToken\) Method

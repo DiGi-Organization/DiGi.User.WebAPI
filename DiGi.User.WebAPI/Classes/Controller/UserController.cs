@@ -316,6 +316,35 @@ namespace DiGi.User.WebAPI.Classes
             return Content(new JsonObject { ["AssistantAccess"] = assistantAccess }.ToJsonString(), "application/json");
         }
 
+        /// <summary>
+        /// Says whether the authenticated account may write shared data. The operator switches it on per account in the GIS tray; it is off until then.
+        /// <para>The value is read from the database at the moment of asking, with no cache, so a switch-off shows in the very next answer.</para>
+        /// <para>A missing account, a missing column or a database error answers false, and a caller that gets no 200 answer has to treat the account as unable to write.</para>
+        /// </summary>
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <returns>An <see cref="IActionResult"/> containing <c>SharedDataWriter</c> as a boolean, or an authorization error.</returns>
+        [HttpGet("shareddatawriter", Name = $"{nameof(UserController)}_{nameof(GetSharedDataWriterAsync)}")]
+        [ApiExplorerSettings(IgnoreApi = false)]
+        [Authorize]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetSharedDataWriterAsync(CancellationToken cancellationToken = default)
+        {
+            Serilog.Modify.Log("{Type}:{Name} started", nameof(UserController), nameof(GetSharedDataWriterAsync));
+
+            string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized();
+            }
+
+            // The fail-closed rule lives in the read itself, so this route adds no second reading of the value:
+            // a missing account, a missing column and a database error each reach it as false.
+            bool sharedDataWriter = await userPostgreSQLConverter.GetSharedDataWriterAsync(userEmail, cancellationToken: cancellationToken);
+            return Content(new JsonObject { ["SharedDataWriter"] = sharedDataWriter }.ToJsonString(), "application/json");
+        }
+
         // This endpoint generates the token based on Email
         /// <summary>
         /// Authenticates a user against the credential stored in PostgreSQL and generates a JWT security token carrying a
