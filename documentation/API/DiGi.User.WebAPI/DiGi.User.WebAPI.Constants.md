@@ -172,6 +172,78 @@ public static readonly TimeSpan TokenLifetime;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.User.WebAPI.Constants.SignIn'></a>
+
+## SignIn Class
+
+The limits on sign\-in attempts and the rule for whose address they are counted against \(21 §6\)\.
+
+```csharp
+public static class SignIn
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SignIn
+### Fields
+
+<a name='DiGi.User.WebAPI.Constants.SignIn.FailuresPerAccountAndAddress'></a>
+
+## SignIn\.FailuresPerAccountAndAddress Field
+
+The failures allowed in [Window](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.Window 'DiGi\.User\.WebAPI\.Constants\.SignIn\.Window') for one account from one address together\. The tenth
+failure in the window is answered with 429 rather than 401\.
+
+```csharp
+public const int FailuresPerAccountAndAddress = 10;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.SignIn.FailuresPerAddress'></a>
+
+## SignIn\.FailuresPerAddress Field
+
+The failures allowed in [Window](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.Window 'DiGi\.User\.WebAPI\.Constants\.SignIn\.Window') for one address, whatever accounts are attempted from it\.
+The fiftieth failure in the window is answered with 429 rather than 401\.
+
+```csharp
+public const int FailuresPerAddress = 50;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable'></a>
+
+## SignIn\.TrustedProxiesEnvironmentVariable Field
+
+The environment variable naming the peers whose `CF-Connecting-IP` header is accepted \- a comma
+separated list of addresses, as they appear in `Connection.RemoteIpAddress`\. Unset or empty means
+trust nobody, which is the default: the header of any other request is ignored and its own address is
+counted\. It is an environment variable rather than a committed file because it holds real addresses of
+the deployment \(DiGi\-Organization/DiGi\.User\.WebAPI\#6\)\.
+
+```csharp
+public const string TrustedProxiesEnvironmentVariable = "DIGI_TRUSTED_PROXIES";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Constants.SignIn.Window'></a>
+
+## SignIn\.Window Field
+
+How long a failure stays counted\. Nothing is locked: a window that has passed counts nothing, so an
+account is never disabled by failures and nobody can keep another user out beyond it\.
+
+```csharp
+public static readonly TimeSpan Window;
+```
+
+#### Field Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
 <a name='DiGi.User.WebAPI.Constants.UserModel'></a>
 
 ## UserModel Class

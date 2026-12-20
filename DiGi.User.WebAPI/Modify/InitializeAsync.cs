@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -30,6 +31,12 @@ namespace DiGi.User.WebAPI
 
             DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore = new();
             serviceCollection.AddSingleton(tokenRevocationStore);
+
+            // The limiter of sign-in attempts (21 §6). Whose forwarded client address is accepted is a setting of
+            // the deployment - it names the deployment's own relay and proxy - so it comes from the environment
+            // rather than from a committed file, and with nothing set no header is trusted at all.
+            string? trustedProxies = Environment.GetEnvironmentVariable(Constants.SignIn.TrustedProxiesEnvironmentVariable);
+            serviceCollection.AddSingleton(new Classes.SignInAttemptLimiter(string.IsNullOrWhiteSpace(trustedProxies) ? null : trustedProxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
 
             serviceCollection.AddAuthentication(options =>
             {

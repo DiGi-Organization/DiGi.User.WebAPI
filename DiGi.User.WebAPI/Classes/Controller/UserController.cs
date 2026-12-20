@@ -28,6 +28,8 @@ namespace DiGi.User.WebAPI.Classes
 
         private readonly UserPostgreSQLConverter userPostgreSQLConverter;
 
+        private readonly SignInAttemptLimiter signInAttemptLimiter;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="UserController"/> class.
         /// <para>This is deliberately the only public constructor: a second one makes the controller ambiguous to the
@@ -36,11 +38,13 @@ namespace DiGi.User.WebAPI.Classes
         /// <param name="securityKeyManager">The security key manager used for managing cryptographic keys.</param>
         /// <param name="tokenRevocationStore">The token revocation store used for terminating sessions.</param>
         /// <param name="userPostgreSQLConverter">The converter used to read users and their credentials from PostgreSQL.</param>
-        public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, UserPostgreSQLConverter userPostgreSQLConverter)
+        /// <param name="signInAttemptLimiter">The limiter counting failed sign-in attempts against the address each one came from.</param>
+        public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, UserPostgreSQLConverter userPostgreSQLConverter, SignInAttemptLimiter signInAttemptLimiter)
         {
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
             this.userPostgreSQLConverter = userPostgreSQLConverter;
+            this.signInAttemptLimiter = signInAttemptLimiter;
         }
 
         // This endpoint is protected
@@ -352,15 +356,27 @@ namespace DiGi.User.WebAPI.Classes
         /// <para>Every outcome that is not an exact password match answers 401, and all of them take the same time: an
         /// unknown email, an account whose credential was never set, and a wrong password are indistinguishable to the
         /// caller. The server log distinguishes them.</para>
+        /// <para>Failures are counted against the address the request arrives from, with two limits in
+        /// <see cref="Constants.SignIn.Window"/> (<see cref="Constants.SignIn.FailuresPerAccountAndAddress"/> for an
+        /// account and an address together, <see cref="Constants.SignIn.FailuresPerAddress"/> for an address): the
+        /// failure that reaches a limit answers <c>429</c> with a <c>Retry-After</c> naming when the oldest counted
+        /// failure ages out, and the answer is the same for an account that exists and one that does not, because
+        /// both count. <b>A correct password is accepted whatever the counters say</b> - the limit slows guessing
+        /// and never keeps the owner of an account out of it - so only failures are counted, and no account is ever
+        /// locked: a window that has passed counts nothing. The address is the one the request arrives from, and
+        /// <c>CF-Connecting-IP</c> is read only from the deployment's own relay and proxy (see
+        /// <see cref="SignInAttemptLimiter.ClientAddress"/>), so a caller cannot choose which counter it is
+        /// counted against by sending a header.</para>
         /// </summary>
         /// <param name="userLogin">The login credentials of the user.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>An <see cref="IActionResult"/> containing the generated token upon success, or an unauthorized result.</returns>
+        /// <returns>An <see cref="IActionResult"/> containing the generated token upon success; an unauthorized result for a credential that does not match; 429 with a <c>Retry-After</c> header when this address has reached a limit of failures.</returns>
         [HttpPost("login", Name = $"{nameof(UserController)}_{nameof(LoginAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [AllowAnonymous]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> LoginAsync([FromBody] UserLogin userLogin, CancellationToken cancellationToken = default)
         {
@@ -385,6 +401,18 @@ namespace DiGi.User.WebAPI.Classes
             UserCredential? userCredential = await userPostgreSQLConverter.GetUserCredentialAsync(userLogin.Email, cancellationToken: cancellationToken);
             if (!userCredential.IsPasswordValid(userLogin.Password))
             {
+                // Counted here, and only here: a correct password is accepted whatever the counters say, so a
+                // limit can only ever be reached through failures - which is what stops one caller's failures from
+                // keeping the owner of the account out of it. An unknown account lands here too and counts the
+                // same, so the 429 does not tell the two apart either.
+                TimeSpan? retryAfter = signInAttemptLimiter.RecordFailure(signInAttemptLimiter.ClientAddress(HttpContext), userLogin.Email);
+                if (retryAfter is not null)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Login refused: too many failed attempts for {Email}", userLogin.Email);
+                    Response.Headers["Retry-After"] = ((int)Math.Max(1, Math.Ceiling(retryAfter.Value.TotalSeconds))).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    return StatusCode(StatusCodes.Status429TooManyRequests);
+                }
+
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, userCredential is null ? "Login rejected: no stored credential for {Email}" : "Login rejected: password mismatch for {Email}", userLogin.Email);
                 return Unauthorized();
             }

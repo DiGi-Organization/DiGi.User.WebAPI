@@ -3,6 +3,113 @@
 ## DiGi\.User\.WebAPI\.Classes Namespace
 ### Classes
 
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter'></a>
+
+## SignInAttemptLimiter Class
+
+Counts failed sign\-in attempts so `user/login` can answer 429 above a limit \(21 §6\): ten failures in
+fifteen minutes for an account and an address together, fifty for an address\. Both counters are keyed on
+the address the request is counted against, and only failures are counted \- a correct password is accepted
+whatever the counters say, because the limit exists to slow guessing and never to keep the owner of an
+account out of it \(21 §5 point 6, decided in DiGi\-Organization/DiGi\.User\.WebAPI\#6\)\.
+
+Nothing is stored beyond the window and no account is ever marked: the counters live in this process,
+            an entry ages out with [Window](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.Window 'DiGi\.User\.WebAPI\.Constants\.SignIn\.Window'), and an account that has failed nothing keeps
+            signing in. A restart clears them, which costs nothing - a window is fifteen minutes.
+
+The address rule is here rather than in the controller because it decides what the counters are keyed
+            on: `CF-Connecting-IP` is read only when the request arrives from one of the peers named in
+            [TrustedProxiesEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedProxiesEnvironmentVariable') - the deployment's own relay and proxy,
+            which pass the client's address on - and ignored everywhere else, so a caller cannot choose which counter
+            it is counted against by sending a header. With no peer configured, which is the default, no header is
+            ever read.
+
+```csharp
+public class SignInAttemptLimiter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SignInAttemptLimiter
+### Constructors
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider)'></a>
+
+## SignInAttemptLimiter\(IEnumerable\<string\>, TimeProvider\) Constructor
+
+Initializes a new instance of the [SignInAttemptLimiter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter') class\.
+
+```csharp
+public SignInAttemptLimiter(System.Collections.Generic.IEnumerable<string>? trustedProxies=null, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider).trustedProxies'></a>
+
+`trustedProxies` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The peer addresses whose forwarded client address is accepted; null or empty trusts nobody\.
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock the window is measured against; null uses [System\.TimeProvider\.System](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider.system 'System\.TimeProvider\.System')\.
+### Methods
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext)'></a>
+
+## SignInAttemptLimiter\.ClientAddress\(HttpContext\) Method
+
+The address a request is counted against: the `CF-Connecting-IP` it carries when it arrives from a
+trusted peer, and the address the request otherwise arrives from\. A header from any other peer, or one
+that does not name an address, is ignored \- the request is counted against where it came from\.
+
+```csharp
+public string? ClientAddress(Microsoft.AspNetCore.Http.HttpContext? httpContext);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext).httpContext'></a>
+
+`httpContext` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
+
+The request\. This value can be null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The address to count against, or null when the request names none\.
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.RecordFailure(string,string)'></a>
+
+## SignInAttemptLimiter\.RecordFailure\(string, string\) Method
+
+Counts one failed sign\-in attempt for an account from an address and answers whether this failure is
+above a limit, and how long a caller has to wait before a failure could be answered with 401 again\.
+
+Both counters are pruned to the window as they are written to, so a count is always the failures
+            of the last fifteen minutes and a window that has passed counts nothing. Nothing is remembered about an
+            attempt that succeeds: only failures are counted here.
+
+```csharp
+public System.Nullable<System.TimeSpan> RecordFailure(string? address, string? email);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.RecordFailure(string,string).address'></a>
+
+`address` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The address the attempt came from, as [ClientAddress\(HttpContext\)](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext) 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter\.ClientAddress\(Microsoft\.AspNetCore\.Http\.HttpContext\)') answered it\.
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.RecordFailure(string,string).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The account name that was submitted, whether or not it exists \- an unknown one counts the same\.
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+null when the failure is within both limits and may be answered with 401; otherwise the time until the oldest counted failure ages out, for the `Retry-After` header of the 429\.
+
 <a name='DiGi.User.WebAPI.Classes.UserAccessTokenParameter'></a>
 
 ## UserAccessTokenParameter Class
@@ -138,9 +245,9 @@ public class UserController : DiGi.WebAPI.Classes.WebAPIController
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Microsoft\.AspNetCore\.Mvc\.ControllerBase](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllerbase 'Microsoft\.AspNetCore\.Mvc\.ControllerBase') → [DiGi\.WebAPI\.Classes\.WebAPIController](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.webapicontroller 'DiGi\.WebAPI\.Classes\.WebAPIController') → UserController
 ### Constructors
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter)'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter)'></a>
 
-## UserController\(SecurityKeyManager, TokenRevocationStore, UserPostgreSQLConverter\) Constructor
+## UserController\(SecurityKeyManager, TokenRevocationStore, UserPostgreSQLConverter, SignInAttemptLimiter\) Constructor
 
 Initializes a new instance of the [UserController](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserController 'DiGi\.User\.WebAPI\.Classes\.UserController') class\.
 
@@ -148,27 +255,33 @@ This is deliberately the only public constructor: a second one makes the control
             activator and every endpoint answers 500 at request time, with the build still green.
 
 ```csharp
-public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter);
+public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter, DiGi.User.WebAPI.Classes.SignInAttemptLimiter signInAttemptLimiter);
 ```
 #### Parameters
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).securityKeyManager'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).securityKeyManager'></a>
 
 `securityKeyManager` [DiGi\.WebAPI\.Classes\.SecurityKeyManager](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.securitykeymanager 'DiGi\.WebAPI\.Classes\.SecurityKeyManager')
 
 The security key manager used for managing cryptographic keys\.
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).tokenRevocationStore'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).tokenRevocationStore'></a>
 
 `tokenRevocationStore` [DiGi\.WebAPI\.Classes\.TokenRevocationStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.tokenrevocationstore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore')
 
 The token revocation store used for terminating sessions\.
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).userPostgreSQLConverter'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).userPostgreSQLConverter'></a>
 
 `userPostgreSQLConverter` [DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter')
 
 The converter used to read users and their credentials from PostgreSQL\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).signInAttemptLimiter'></a>
+
+`signInAttemptLimiter` [SignInAttemptLimiter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter')
+
+The limiter counting failed sign\-in attempts against the address each one came from\.
 ### Methods
 
 <a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken)'></a>
@@ -432,6 +545,18 @@ Every outcome that is not an exact password match answers 401, and all of them t
             unknown email, an account whose credential was never set, and a wrong password are indistinguishable to the
             caller. The server log distinguishes them.
 
+Failures are counted against the address the request arrives from, with two limits in
+            [Window](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.Window 'DiGi\.User\.WebAPI\.Constants\.SignIn\.Window') ([FailuresPerAccountAndAddress](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.FailuresPerAccountAndAddress 'DiGi\.User\.WebAPI\.Constants\.SignIn\.FailuresPerAccountAndAddress') for an
+            account and an address together, [FailuresPerAddress](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.FailuresPerAddress 'DiGi\.User\.WebAPI\.Constants\.SignIn\.FailuresPerAddress') for an address): the
+            failure that reaches a limit answers `429` with a `Retry-After` naming when the oldest counted
+            failure ages out, and the answer is the same for an account that exists and one that does not, because
+            both count. <b>A correct password is accepted whatever the counters say</b> - the limit slows guessing
+            and never keeps the owner of an account out of it - so only failures are counted, and no account is ever
+            locked: a window that has passed counts nothing. The address is the one the request arrives from, and
+            `CF-Connecting-IP` is read only from the deployment's own relay and proxy (see
+            [ClientAddress\(HttpContext\)](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext) 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter\.ClientAddress\(Microsoft\.AspNetCore\.Http\.HttpContext\)')), so a caller cannot choose which counter it is
+            counted against by sending a header.
+
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> LoginAsync(DiGi.User.Classes.UserLogin userLogin, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
@@ -451,7 +576,7 @@ A cancellation token that can be used by other objects or threads to receive not
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the generated token upon success, or an unauthorized result\.
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the generated token upon success; an unauthorized result for a credential that does not match; 429 with a `Retry-After` header when this address has reached a limit of failures\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.Logout()'></a>
 
