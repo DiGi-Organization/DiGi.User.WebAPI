@@ -288,7 +288,7 @@ The limiter counting failed sign\-in attempts against the address each one came 
 
 ## UserController\.CreateAccessTokenAsync\(UserAccessTokenParameter, CancellationToken\) Method
 
-Creates a personal access token for the authenticated user: a long\-lived, revocable credential limited to one scope, for a script or an AI model to read data as this user without the one\-hour session\.
+Creates a personal access token for the authenticated user: a long\-lived, revocable credential limited to one scope \- [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead'), the default when the body omits it, or [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead') \- for a script or an AI model to read data as this user without the one\-hour session\.
 
 The secret is returned once, in `Token`, and never again: only its SHA-256 hash is stored ([AccessTokenHash\(string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.AccessTokenHash(string) 'DiGi\.User\.WebAPI\.Query\.AccessTokenHash\(string\)')). Every token expires - after [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default') days unless the body asks for 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum') - and a user holds at most [ActiveTokenCount\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.ActiveTokenCount_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.ActiveTokenCount\_Maximum') active tokens.
 
@@ -303,7 +303,7 @@ public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Creat
 
 `userAccessTokenParameter` [UserAccessTokenParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserAccessTokenParameter 'DiGi\.User\.WebAPI\.Classes\.UserAccessTokenParameter')
 
-The name, lifetime and scope of the new token\.
+The name, lifetime and scope of the new token; a scope omitted or null gives [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead')\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken).cancellationToken'></a>
 

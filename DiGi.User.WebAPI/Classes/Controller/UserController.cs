@@ -177,11 +177,11 @@ namespace DiGi.User.WebAPI.Classes
         }
 
         /// <summary>
-        /// Creates a personal access token for the authenticated user: a long-lived, revocable credential limited to one scope, for a script or an AI model to read data as this user without the one-hour session.
+        /// Creates a personal access token for the authenticated user: a long-lived, revocable credential limited to one scope - <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>, the default when the body omits it, or <see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRead"/> - for a script or an AI model to read data as this user without the one-hour session.
         /// <para>The secret is returned once, in <c>Token</c>, and never again: only its SHA-256 hash is stored (<see cref="Query.AccessTokenHash(string?)"/>). Every token expires - after <see cref="Constants.AccessToken.LifetimeDays_Default"/> days unless the body asks for 1 to <see cref="Constants.AccessToken.LifetimeDays_Maximum"/> - and a user holds at most <see cref="Constants.AccessToken.ActiveTokenCount_Maximum"/> active tokens.</para>
         /// <para>Session only (<c>[Authorize]</c>): a personal access token can never create another.</para>
         /// </summary>
-        /// <param name="userAccessTokenParameter">The name, lifetime and scope of the new token.</param>
+        /// <param name="userAccessTokenParameter">The name, lifetime and scope of the new token; a scope omitted or null gives <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>An <see cref="IActionResult"/> containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored.</returns>
         [HttpPost("accesstokens", Name = $"{nameof(UserController)}_{nameof(CreateAccessTokenAsync)}")]
@@ -215,7 +215,7 @@ namespace DiGi.User.WebAPI.Classes
             }
 
             string scope = userAccessTokenParameter?.Scope ?? DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead;
-            if (scope != DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead)
+            if (scope != DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead && scope != DiGi.WebAPI.Constants.AccessTokenScope.NodeRead)
             {
                 return BadRequest(new { Message = "Unknown scope." });
             }
