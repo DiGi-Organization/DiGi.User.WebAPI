@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace DiGi.User.WebAPI
@@ -85,8 +86,12 @@ namespace DiGi.User.WebAPI
             serviceCollection.AddAuthorization();
 
             // Converters are registered by concrete type so a controller can inject UserPostgreSQLConverter directly,
-            // matching DiGi.GIS.WebAPI.Modify.InitializeAsync.
-            UserPostgreSQLConverterManager? userPostgreSQLConverterManager = PostgreSQL.Create.UserPostgreSQLConverterManager();
+            // matching DiGi.GIS.WebAPI.Modify.InitializeAsync. The configuration is read beside this extension, never
+            // beside DiGi.User.PostgreSQL.dll: the service host loads every extension into one load context, so that
+            // shared assembly comes from the first extension folder that ships it - extensions\gis since
+            // DiGi-Organization/DiGi.GIS.WebAPI#114 - and no login worked (DiGi-Organization/DiGi.User.WebAPI#12).
+            string? directory_Extension = Path.GetDirectoryName(typeof(Modify).Assembly.Location);
+            UserPostgreSQLConverterManager? userPostgreSQLConverterManager = PostgreSQL.Create.UserPostgreSQLConverterManager(directory_Extension);
 
             List<PostgreSQL.Interfaces.IUserPostgreSQLConverter>? userPostgreSQLConverters = userPostgreSQLConverterManager?.GetPostgreSQLConverters<PostgreSQL.Interfaces.IUserPostgreSQLConverter>();
             if (userPostgreSQLConverters is not null)
@@ -103,7 +108,7 @@ namespace DiGi.User.WebAPI
             // deny by default, because its own guards return null before a connection is ever opened.
             if (userPostgreSQLConverters is null || userPostgreSQLConverters.Count == 0)
             {
-                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "No {Type} configured. Place {FileName} beside the assembly. Login denies every request until it is present.", nameof(UserPostgreSQLConverter), PostgreSQL.Constants.FileName.PostgreSQL_Main);
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "No {Type} configured. Place {FileName} in {Directory}. Login denies every request until it is present.", nameof(UserPostgreSQLConverter), PostgreSQL.Constants.FileName.PostgreSQL_Main, directory_Extension ?? string.Empty);
                 serviceCollection.AddSingleton(new UserPostgreSQLConverter(null));
             }
 
