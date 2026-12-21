@@ -18,11 +18,15 @@ Nothing is stored beyond the window and no account is ever marked: the counters 
             signing in. A restart clears them, which costs nothing - a window is fifteen minutes.
 
 The address rule is here rather than in the controller because it decides what the counters are keyed
-            on: `CF-Connecting-IP` is read only when the request arrives from one of the peers named in
-            [TrustedProxiesEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedProxiesEnvironmentVariable') - the deployment's own relay and proxy,
-            which pass the client's address on - and ignored everywhere else, so a caller cannot choose which counter
-            it is counted against by sending a header. With no peer configured, which is the default, no header is
-            ever read.
+            on. It has two steps, each trusting one header from one kind of peer only, so a caller cannot choose which
+            counter it is counted against by sending a header: `CF-Connecting-IP` is read only when the request
+            arrives from one of the peers named in [TrustedProxiesEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedProxiesEnvironmentVariable') -
+            the reverse proxy in front of this service - and [ClientAddressHeaderName](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName 'DiGi\.User\.WebAPI\.Constants\.SignIn\.ClientAddressHeaderName') is
+            read only when the address of that first step is one of
+            [TrustedRelaysEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedRelaysEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedRelaysEnvironmentVariable') - the web servers whose sign-in relay passes
+            the browser's address on (DiGi-Organization/DiGi.User.WebAPI.UI#18). The relay cannot use
+            `CF-Connecting-IP` for that: Cloudflare refuses a request that already carries it. With nothing
+            configured, which is the default, no header is ever read.
 
 ```csharp
 public class SignInAttemptLimiter
@@ -31,37 +35,46 @@ public class SignInAttemptLimiter
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SignInAttemptLimiter
 ### Constructors
 
-<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider)'></a>
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider,System.Collections.Generic.IEnumerable_string_)'></a>
 
-## SignInAttemptLimiter\(IEnumerable\<string\>, TimeProvider\) Constructor
+## SignInAttemptLimiter\(IEnumerable\<string\>, TimeProvider, IEnumerable\<string\>\) Constructor
 
 Initializes a new instance of the [SignInAttemptLimiter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter') class\.
 
 ```csharp
-public SignInAttemptLimiter(System.Collections.Generic.IEnumerable<string>? trustedProxies=null, System.TimeProvider? timeProvider=null);
+public SignInAttemptLimiter(System.Collections.Generic.IEnumerable<string>? trustedProxies=null, System.TimeProvider? timeProvider=null, System.Collections.Generic.IEnumerable<string>? trustedRelays=null);
 ```
 #### Parameters
 
-<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider).trustedProxies'></a>
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider,System.Collections.Generic.IEnumerable_string_).trustedProxies'></a>
 
 `trustedProxies` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
-The peer addresses whose forwarded client address is accepted; null or empty trusts nobody\.
+The peer addresses whose `CF-Connecting-IP` is accepted; null or empty trusts nobody\.
 
-<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider).timeProvider'></a>
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider,System.Collections.Generic.IEnumerable_string_).timeProvider'></a>
 
 `timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
 
 The clock the window is measured against; null uses [System\.TimeProvider\.System](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider.system 'System\.TimeProvider\.System')\.
+
+<a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.SignInAttemptLimiter(System.Collections.Generic.IEnumerable_string_,System.TimeProvider,System.Collections.Generic.IEnumerable_string_).trustedRelays'></a>
+
+`trustedRelays` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The addresses, as the first step resolves them, whose [ClientAddressHeaderName](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName 'DiGi\.User\.WebAPI\.Constants\.SignIn\.ClientAddressHeaderName') is accepted; null or empty trusts nobody\. An address that is also a trusted proxy is never taken as a relay\.
 ### Methods
 
 <a name='DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext)'></a>
 
 ## SignInAttemptLimiter\.ClientAddress\(HttpContext\) Method
 
-The address a request is counted against: the `CF-Connecting-IP` it carries when it arrives from a
-trusted peer, and the address the request otherwise arrives from\. A header from any other peer, or one
-that does not name an address, is ignored \- the request is counted against where it came from\.
+The address a request is counted against, in two steps\. First the address the request arrives from, or
+the `CF-Connecting-IP` it carries when it arrives from a trusted proxy\. Then, when that address is a
+trusted relay, the [ClientAddressHeaderName](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName 'DiGi\.User\.WebAPI\.Constants\.SignIn\.ClientAddressHeaderName') it carries \- the browser the
+relay signed in for\. A header from any other peer, or one that does not name an address, is ignored, and
+the request is counted against what the step before resolved\. A trusted proxy is never taken as a relay:
+every public request arrives from it, so it would let any caller choose its counter\.
 
 ```csharp
 public string? ClientAddress(Microsoft.AspNetCore.Http.HttpContext? httpContext);
@@ -552,8 +565,9 @@ Failures are counted against the address the request arrives from, with two limi
             failure ages out, and the answer is the same for an account that exists and one that does not, because
             both count. <b>A correct password is accepted whatever the counters say</b> - the limit slows guessing
             and never keeps the owner of an account out of it - so only failures are counted, and no account is ever
-            locked: a window that has passed counts nothing. The address is the one the request arrives from, and
-            `CF-Connecting-IP` is read only from the deployment's own relay and proxy (see
+            locked: a window that has passed counts nothing. The address is the one the request arrives from;
+            `CF-Connecting-IP` is read only from the deployment's own proxy and
+            [ClientAddressHeaderName](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName 'DiGi\.User\.WebAPI\.Constants\.SignIn\.ClientAddressHeaderName') only from its own relays (see
             [ClientAddress\(HttpContext\)](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter.ClientAddress(Microsoft.AspNetCore.Http.HttpContext) 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter\.ClientAddress\(Microsoft\.AspNetCore\.Http\.HttpContext\)')), so a caller cannot choose which counter it is
             counted against by sending a header.
 

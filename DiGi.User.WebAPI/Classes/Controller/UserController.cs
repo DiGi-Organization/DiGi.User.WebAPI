@@ -363,8 +363,9 @@ namespace DiGi.User.WebAPI.Classes
         /// failure ages out, and the answer is the same for an account that exists and one that does not, because
         /// both count. <b>A correct password is accepted whatever the counters say</b> - the limit slows guessing
         /// and never keeps the owner of an account out of it - so only failures are counted, and no account is ever
-        /// locked: a window that has passed counts nothing. The address is the one the request arrives from, and
-        /// <c>CF-Connecting-IP</c> is read only from the deployment's own relay and proxy (see
+        /// locked: a window that has passed counts nothing. The address is the one the request arrives from;
+        /// <c>CF-Connecting-IP</c> is read only from the deployment's own proxy and
+        /// <see cref="Constants.SignIn.ClientAddressHeaderName"/> only from its own relays (see
         /// <see cref="SignInAttemptLimiter.ClientAddress"/>), so a caller cannot choose which counter it is
         /// counted against by sending a header.</para>
         /// </summary>

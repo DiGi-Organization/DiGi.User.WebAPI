@@ -33,10 +33,13 @@ namespace DiGi.User.WebAPI
             serviceCollection.AddSingleton(tokenRevocationStore);
 
             // The limiter of sign-in attempts (21 §6). Whose forwarded client address is accepted is a setting of
-            // the deployment - it names the deployment's own relay and proxy - so it comes from the environment
+            // the deployment - it names the deployment's own proxy and relays - so it comes from the environment
             // rather than from a committed file, and with nothing set no header is trusted at all.
             string? trustedProxies = Environment.GetEnvironmentVariable(Constants.SignIn.TrustedProxiesEnvironmentVariable);
-            serviceCollection.AddSingleton(new Classes.SignInAttemptLimiter(string.IsNullOrWhiteSpace(trustedProxies) ? null : trustedProxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
+            string? trustedRelays = Environment.GetEnvironmentVariable(Constants.SignIn.TrustedRelaysEnvironmentVariable);
+            serviceCollection.AddSingleton(new Classes.SignInAttemptLimiter(
+                string.IsNullOrWhiteSpace(trustedProxies) ? null : trustedProxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                trustedRelays: string.IsNullOrWhiteSpace(trustedRelays) ? null : trustedRelays.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)));
 
             serviceCollection.AddAuthentication(options =>
             {

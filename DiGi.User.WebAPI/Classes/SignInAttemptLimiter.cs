@@ -16,11 +16,15 @@ namespace DiGi.User.WebAPI.Classes
     /// an entry ages out with <see cref="Constants.SignIn.Window"/>, and an account that has failed nothing keeps
     /// signing in. A restart clears them, which costs nothing - a window is fifteen minutes.</para>
     /// <para>The address rule is here rather than in the controller because it decides what the counters are keyed
-    /// on: <c>CF-Connecting-IP</c> is read only when the request arrives from one of the peers named in
-    /// <see cref="Constants.SignIn.TrustedProxiesEnvironmentVariable"/> - the deployment's own relay and proxy,
-    /// which pass the client's address on - and ignored everywhere else, so a caller cannot choose which counter
-    /// it is counted against by sending a header. With no peer configured, which is the default, no header is
-    /// ever read.</para>
+    /// on. It has two steps, each trusting one header from one kind of peer only, so a caller cannot choose which
+    /// counter it is counted against by sending a header: <c>CF-Connecting-IP</c> is read only when the request
+    /// arrives from one of the peers named in <see cref="Constants.SignIn.TrustedProxiesEnvironmentVariable"/> -
+    /// the reverse proxy in front of this service - and <see cref="Constants.SignIn.ClientAddressHeaderName"/> is
+    /// read only when the address of that first step is one of
+    /// <see cref="Constants.SignIn.TrustedRelaysEnvironmentVariable"/> - the web servers whose sign-in relay passes
+    /// the browser's address on (DiGi-Organization/DiGi.User.WebAPI.UI#18). The relay cannot use
+    /// <c>CF-Connecting-IP</c> for that: Cloudflare refuses a request that already carries it. With nothing
+    /// configured, which is the default, no header is ever read.</para>
     /// </summary>
     public class SignInAttemptLimiter
     {
@@ -30,33 +34,30 @@ namespace DiGi.User.WebAPI.Classes
 
         private readonly HashSet<string> trustedProxies;
 
+        private readonly HashSet<string> trustedRelays;
+
         private readonly TimeProvider timeProvider;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SignInAttemptLimiter"/> class.
         /// </summary>
-        /// <param name="trustedProxies">The peer addresses whose forwarded client address is accepted; null or empty trusts nobody.</param>
+        /// <param name="trustedProxies">The peer addresses whose <c>CF-Connecting-IP</c> is accepted; null or empty trusts nobody.</param>
         /// <param name="timeProvider">The clock the window is measured against; null uses <see cref="TimeProvider.System"/>.</param>
-        public SignInAttemptLimiter(IEnumerable<string>? trustedProxies = null, TimeProvider? timeProvider = null)
+        /// <param name="trustedRelays">The addresses, as the first step resolves them, whose <see cref="Constants.SignIn.ClientAddressHeaderName"/> is accepted; null or empty trusts nobody. An address that is also a trusted proxy is never taken as a relay.</param>
+        public SignInAttemptLimiter(IEnumerable<string>? trustedProxies = null, TimeProvider? timeProvider = null, IEnumerable<string>? trustedRelays = null)
         {
             this.timeProvider = timeProvider ?? TimeProvider.System;
-
-            HashSet<string> trustedProxies_Temp = new(StringComparer.Ordinal);
-            foreach (string? address in trustedProxies ?? [])
-            {
-                if (!string.IsNullOrWhiteSpace(address) && IPAddress.TryParse(address.Trim(), out IPAddress? parsed))
-                {
-                    trustedProxies_Temp.Add(Key(parsed));
-                }
-            }
-
-            this.trustedProxies = trustedProxies_Temp;
+            this.trustedProxies = Keys(trustedProxies);
+            this.trustedRelays = Keys(trustedRelays);
         }
 
         /// <summary>
-        /// The address a request is counted against: the <c>CF-Connecting-IP</c> it carries when it arrives from a
-        /// trusted peer, and the address the request otherwise arrives from. A header from any other peer, or one
-        /// that does not name an address, is ignored - the request is counted against where it came from.
+        /// The address a request is counted against, in two steps. First the address the request arrives from, or
+        /// the <c>CF-Connecting-IP</c> it carries when it arrives from a trusted proxy. Then, when that address is a
+        /// trusted relay, the <see cref="Constants.SignIn.ClientAddressHeaderName"/> it carries - the browser the
+        /// relay signed in for. A header from any other peer, or one that does not name an address, is ignored, and
+        /// the request is counted against what the step before resolved. A trusted proxy is never taken as a relay:
+        /// every public request arrives from it, so it would let any caller choose its counter.
         /// </summary>
         /// <param name="httpContext">The request. This value can be null.</param>
         /// <returns>The address to count against, or null when the request names none.</returns>
@@ -68,14 +69,26 @@ namespace DiGi.User.WebAPI.Classes
             }
 
             IPAddress? remoteIpAddress = httpContext.Connection.RemoteIpAddress;
-
-            string? forwarded = httpContext.Request.Headers["CF-Connecting-IP"];
-            if (!string.IsNullOrWhiteSpace(forwarded) && trustedProxies.Contains(Key(remoteIpAddress)) && IPAddress.TryParse(forwarded.Trim(), out IPAddress? parsed))
+            if (remoteIpAddress is null)
             {
-                return Key(parsed);
+                return null;
             }
 
-            return remoteIpAddress is null ? null : Key(remoteIpAddress);
+            string address = Key(remoteIpAddress);
+
+            string? forwarded = httpContext.Request.Headers["CF-Connecting-IP"];
+            if (!string.IsNullOrWhiteSpace(forwarded) && trustedProxies.Contains(address) && IPAddress.TryParse(forwarded.Trim(), out IPAddress? parsed))
+            {
+                address = Key(parsed);
+            }
+
+            string? relayed = httpContext.Request.Headers[Constants.SignIn.ClientAddressHeaderName];
+            if (!string.IsNullOrWhiteSpace(relayed) && trustedRelays.Contains(address) && !trustedProxies.Contains(address) && IPAddress.TryParse(relayed.Trim(), out IPAddress? parsed_Relayed))
+            {
+                address = Key(parsed_Relayed);
+            }
+
+            return address;
         }
 
         /// <summary>
@@ -132,6 +145,21 @@ namespace DiGi.User.WebAPI.Classes
             }
 
             return queue.Peek() + Constants.SignIn.Window - dateTimeOffset;
+        }
+
+        // The addresses of a setting as counter keys; an entry that is not an address is skipped.
+        private static HashSet<string> Keys(IEnumerable<string>? addresses)
+        {
+            HashSet<string> keys = new(StringComparer.Ordinal);
+            foreach (string? address in addresses ?? [])
+            {
+                if (!string.IsNullOrWhiteSpace(address) && IPAddress.TryParse(address.Trim(), out IPAddress? parsed))
+                {
+                    keys.Add(Key(parsed));
+                }
+            }
+
+            return keys;
         }
 
         // The address as a counter key: IPv4-mapped IPv6 (::ffff:127.0.0.1) and its plain form are one address,
