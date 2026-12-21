@@ -365,8 +365,9 @@ namespace DiGi.User.WebAPI.Classes
         /// and never keeps the owner of an account out of it - so only failures are counted, and no account is ever
         /// locked: a window that has passed counts nothing. The address is the one the request arrives from;
         /// <c>CF-Connecting-IP</c> is read only from the deployment's own proxy and
-        /// <see cref="Constants.SignIn.ClientAddressHeaderName"/> only from its own relays (see
-        /// <see cref="SignInAttemptLimiter.ClientAddress"/>), so a caller cannot choose which counter it is
+        /// <see cref="DiGi.WebAPI.Constants.ClientAddress.HeaderName"/> only from its own relays (see
+        /// <see cref="SignInAttemptLimiter.ClientAddress"/>, which is the shared rule of
+        /// <see cref="DiGi.WebAPI.Query.ClientAddress"/>), so a caller cannot choose which counter it is
         /// counted against by sending a header.</para>
         /// </summary>
         /// <param name="userLogin">The login credentials of the user.</param>

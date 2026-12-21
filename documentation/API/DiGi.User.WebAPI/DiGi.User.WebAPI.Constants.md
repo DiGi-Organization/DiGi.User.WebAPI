@@ -176,7 +176,8 @@ public static readonly TimeSpan TokenLifetime;
 
 ## SignIn Class
 
-The limits on sign\-in attempts and the rule for whose address they are counted against \(21 §6\)\.
+The limits on sign\-in attempts \(21 §6\)\. Which address they are counted against is decided by the shared
+rule \([DiGi\.WebAPI\.Constants\.ClientAddress](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.clientaddress 'DiGi\.WebAPI\.Constants\.ClientAddress'), DiGi\-Organization/DiGi\.WebAPI\#9\)\.
 
 ```csharp
 public static class SignIn
@@ -184,21 +185,6 @@ public static class SignIn
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → SignIn
 ### Fields
-
-<a name='DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName'></a>
-
-## SignIn\.ClientAddressHeaderName Field
-
-The request header in which a trusted relay names the browser it signs in for\. A header of our own,
-because Cloudflare refuses a request that already carries `CF-Connecting-IP` \(403, error 1000\) and
-sets that header itself to the relay's address \(DiGi\-Organization/DiGi\.User\.WebAPI\.UI\#18\)\.
-
-```csharp
-public const string ClientAddressHeaderName = "X-DiGi-Client-IP";
-```
-
-#### Field Value
-[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.User.WebAPI.Constants.SignIn.FailuresPerAccountAndAddress'></a>
 
@@ -227,42 +213,6 @@ public const int FailuresPerAddress = 50;
 
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
-
-<a name='DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable'></a>
-
-## SignIn\.TrustedProxiesEnvironmentVariable Field
-
-The environment variable naming the peers whose `CF-Connecting-IP` header is accepted \- a comma
-separated list of addresses, as they appear in `Connection.RemoteIpAddress`\. Unset or empty means
-trust nobody, which is the default: the header of any other request is ignored and its own address is
-counted\. It is an environment variable rather than a committed file because it holds real addresses of
-the deployment \(DiGi\-Organization/DiGi\.User\.WebAPI\#6\)\.
-
-```csharp
-public const string TrustedProxiesEnvironmentVariable = "DIGI_TRUSTED_PROXIES";
-```
-
-#### Field Value
-[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
-
-<a name='DiGi.User.WebAPI.Constants.SignIn.TrustedRelaysEnvironmentVariable'></a>
-
-## SignIn\.TrustedRelaysEnvironmentVariable Field
-
-The environment variable naming the web servers whose sign\-in relay passes the browser's address on in
-[ClientAddressHeaderName](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.ClientAddressHeaderName 'DiGi\.User\.WebAPI\.Constants\.SignIn\.ClientAddressHeaderName') \- a comma separated list of addresses, as the service resolves them
-after [TrustedProxiesEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedProxiesEnvironmentVariable'): through Cloudflare, the public address the web
-server's requests leave from\. Unset or empty means trust nobody, which is the default\. An address that is
-also in [TrustedProxiesEnvironmentVariable](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.SignIn.TrustedProxiesEnvironmentVariable 'DiGi\.User\.WebAPI\.Constants\.SignIn\.TrustedProxiesEnvironmentVariable') is never taken as a relay, so this needs the
-proxy set: without it every public request resolves to the reverse proxy and no relay can be told apart
-\(DiGi\-Organization/DiGi\.User\.WebAPI\.UI\#18\)\.
-
-```csharp
-public const string TrustedRelaysEnvironmentVariable = "DIGI_TRUSTED_RELAYS";
-```
-
-#### Field Value
-[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.User.WebAPI.Constants.SignIn.Window'></a>
 
