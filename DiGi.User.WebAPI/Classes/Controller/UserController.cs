@@ -1,6 +1,7 @@
 using DiGi.User.Classes;
 using DiGi.User.PostgreSQL;
 using DiGi.User.PostgreSQL.Classes;
+using DiGi.WebAPI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

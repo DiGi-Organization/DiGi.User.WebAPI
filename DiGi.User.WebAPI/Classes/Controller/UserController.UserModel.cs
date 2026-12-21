@@ -1,5 +1,6 @@
 using DiGi.User.Classes;
 using DiGi.User.Enums;
+using DiGi.WebAPI;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -47,7 +48,7 @@ namespace DiGi.User.WebAPI.Classes
 
         /// <summary>
         /// Connects an AI model to the authenticated user's account: a cloud service with an encrypted key, or a model on the user's own computer. It is never the default at first.
-        /// <para>Needs a fresh session (a password entered within <see cref="Constants.Session.FreshMinutes"/> minutes), and is closed to AI models.</para>
+        /// <para>Needs a fresh session (a password entered within <see cref="DiGi.WebAPI.Constants.Session.FreshMinutes"/> minutes), and is closed to AI models.</para>
         /// </summary>
         /// <param name="userModelParameter">The connection.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
