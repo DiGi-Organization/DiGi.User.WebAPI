@@ -318,7 +318,7 @@ An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us
 
 Connects an AI model to the authenticated user's account: a cloud service with an encrypted key, or a model on the user's own computer\. It is never the default at first\.
 
-Needs a fresh session (a password entered within [FreshMinutes](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.Session.FreshMinutes 'DiGi\.User\.WebAPI\.Constants\.Session\.FreshMinutes') minutes), and is closed to AI models.
+Needs a fresh session (a password entered within [DiGi\.WebAPI\.Constants\.Session\.FreshMinutes](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.session.freshminutes 'DiGi\.WebAPI\.Constants\.Session\.FreshMinutes') minutes), and is closed to AI models.
 
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter? userModelParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

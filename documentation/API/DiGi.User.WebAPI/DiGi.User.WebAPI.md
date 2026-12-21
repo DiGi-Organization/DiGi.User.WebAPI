@@ -180,62 +180,6 @@ The value of the request's `Authorization` header, or null\.
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The secret, or null\.
 
-<a name='DiGi.User.WebAPI.Query.AuthenticatedAt(thisSystem.Security.Claims.ClaimsPrincipal)'></a>
-
-## Query\.AuthenticatedAt\(this ClaimsPrincipal\) Method
-
-Reads when the user of a session last signed in with their password, from the `auth_time` claim of the validated token\.
-
-```csharp
-public static System.Nullable<System.DateTimeOffset> AuthenticatedAt(this System.Security.Claims.ClaimsPrincipal? claimsPrincipal);
-```
-#### Parameters
-
-<a name='DiGi.User.WebAPI.Query.AuthenticatedAt(thisSystem.Security.Claims.ClaimsPrincipal).claimsPrincipal'></a>
-
-`claimsPrincipal` [System\.Security\.Claims\.ClaimsPrincipal](https://learn.microsoft.com/en-us/dotnet/api/system.security.claims.claimsprincipal 'System\.Security\.Claims\.ClaimsPrincipal')
-
-The identity the authentication middleware read from the token\.
-
-#### Returns
-[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
-The time, or null when the token does not carry a readable one\.
-
-<a name='DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_)'></a>
-
-## Query\.IsSessionFresh\(this ClaimsPrincipal, int, Nullable\<DateTimeOffset\>\) Method
-
-Says whether the user of a session signed in with their password within the last minutes\. A refreshed session keeps its first time, so it does not become fresh again\.
-
-Denies by default: a token without a sign-in time, or with one in the future, is not fresh.
-
-```csharp
-public static bool IsSessionFresh(this System.Security.Claims.ClaimsPrincipal? claimsPrincipal, int minutes=60, System.Nullable<System.DateTimeOffset> dateTimeOffset=null);
-```
-#### Parameters
-
-<a name='DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_).claimsPrincipal'></a>
-
-`claimsPrincipal` [System\.Security\.Claims\.ClaimsPrincipal](https://learn.microsoft.com/en-us/dotnet/api/system.security.claims.claimsprincipal 'System\.Security\.Claims\.ClaimsPrincipal')
-
-The identity the authentication middleware read from the token\.
-
-<a name='DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_).minutes'></a>
-
-`minutes` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
-
-How many minutes a sign\-in counts as fresh\.
-
-<a name='DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_).dateTimeOffset'></a>
-
-`dateTimeOffset` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
-
-The present time; null reads the clock\.
-
-#### Returns
-[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
-True when the sign\-in is recent enough\.
-
 <a name='DiGi.User.WebAPI.Query.TryGetText(string,int,string)'></a>
 
 ## Query\.TryGetText\(string, int, string\) Method

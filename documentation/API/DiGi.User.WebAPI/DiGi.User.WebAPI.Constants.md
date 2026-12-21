@@ -133,19 +133,6 @@ public static class Session
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Session
 ### Fields
 
-<a name='DiGi.User.WebAPI.Constants.Session.FreshMinutes'></a>
-
-## Session\.FreshMinutes Field
-
-How long after the password was entered a session counts as fresh, in minutes\. Changes that could hand the account's data or money to somebody else need a fresh session \([IsSessionFresh\(this ClaimsPrincipal, int, Nullable&lt;DateTimeOffset&gt;\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.IsSessionFresh(thisSystem.Security.Claims.ClaimsPrincipal,int,System.Nullable_System.DateTimeOffset_) 'DiGi\.User\.WebAPI\.Query\.IsSessionFresh\(this System\.Security\.Claims\.ClaimsPrincipal, int, System\.Nullable\<System\.DateTimeOffset\>\)')\)\.
-
-```csharp
-public const int FreshMinutes = 60;
-```
-
-#### Field Value
-[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
-
 <a name='DiGi.User.WebAPI.Constants.Session.SubjectHeaderName'></a>
 
 ## Session\.SubjectHeaderName Field
