@@ -94,6 +94,47 @@ public const int SecretByteCount = 32;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.User.WebAPI.Constants.AssistantSetting'></a>
+
+## AssistantSetting Class
+
+Holds the names of the assistant limits a request may name \(`user/assistant/settings`\)\.
+
+The names are the keys of [DiGi\.User\.Create\.AssistantSettingDefinitions](https://learn.microsoft.com/en-us/dotnet/api/digi.user.create.assistantsettingdefinitions 'DiGi\.User\.Create\.AssistantSettingDefinitions'); a new name there is added here beside it.
+
+```csharp
+public static class AssistantSetting
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AssistantSetting
+### Fields
+
+<a name='DiGi.User.WebAPI.Constants.AssistantSetting.MaxOwnModels'></a>
+
+## AssistantSetting\.MaxOwnModels Field
+
+The key holding how many models one account may connect, read when one is added\.
+
+```csharp
+public const string MaxOwnModels = "assistant.maxOwnModels";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Constants.AssistantSetting.OwnMessagesPerDay'></a>
+
+## AssistantSetting\.OwnMessagesPerDay Field
+
+The only key a user may set for their own account: the messages per day on their own model\.
+
+```csharp
+public const string OwnMessagesPerDay = "assistant.ownMessagesPerDay";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.User.WebAPI.Constants.Default'></a>
 
 ## Default Class
@@ -327,6 +368,19 @@ The longest name of a cloud service, in characters\.
 
 ```csharp
 public const int ProviderMaxLength = 60;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.UserModel.RequestByteCount_Maximum'></a>
+
+## UserModel\.RequestByteCount\_Maximum Field
+
+The largest request body, in bytes, of every `POST` of the AI model and assistant routes\. It holds the largest encrypted key as Base64 with room to spare; one over it is refused before it is read\.
+
+```csharp
+public const int RequestByteCount_Maximum = 8192;
 ```
 
 #### Field Value

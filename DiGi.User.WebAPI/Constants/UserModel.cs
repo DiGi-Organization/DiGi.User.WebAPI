@@ -44,5 +44,10 @@ namespace DiGi.User.WebAPI.Constants
         /// The largest encrypted key, in bytes, the tag included.
         /// </summary>
         public const int KeyEncryptedByteCount_Maximum = 2048;
+
+        /// <summary>
+        /// The largest request body, in bytes, of every <c>POST</c> of the AI model and assistant routes. It holds the largest encrypted key as Base64 with room to spare; one over it is refused before it is read.
+        /// </summary>
+        public const int RequestByteCount_Maximum = 8192;
     }
 }
