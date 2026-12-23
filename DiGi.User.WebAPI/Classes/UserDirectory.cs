@@ -85,8 +85,19 @@ namespace DiGi.User.WebAPI.Classes
         /// <inheritdoc/>
         public async Task<bool> IsSharedDataWriterAsync(int userId, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
-            // The read already answers false for a missing account, a missing column and a database error.
-            return await userPostgreSQLConverter.GetSharedDataWriterAsync(userId, commandTimeout, cancellationToken);
+            try
+            {
+                return await userPostgreSQLConverter.GetSharedDataWriterAsync(userId, commandTimeout, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException or TimeoutException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the shared data switch of the account {UserId} could not be read", nameof(UserDirectory), userId);
+                return false;
+            }
         }
     }
 }
