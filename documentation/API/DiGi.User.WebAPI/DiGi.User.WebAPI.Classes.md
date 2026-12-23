@@ -958,6 +958,181 @@ A cancellation token that can be used by other objects or threads to receive not
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when it was changed, 400 for an invalid value, 401 without a session, 403 for a session that is not fresh or a call of an AI model, 404 when this account has no such connection, 409 when the name is taken, 413 when the body is too large, 415 when it is not JSON, 500 when it could not be stored\.
 
+<a name='DiGi.User.WebAPI.Classes.UserDirectory'></a>
+
+## UserDirectory Class
+
+Reads accounts for DiGi\.Node from the user database \([DiGi\.Node\.Interfaces\.IUserDirectory](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory 'DiGi\.Node\.Interfaces\.IUserDirectory')\), so that DiGi\.Node never holds the connection to it\.
+
+Registered as a singleton by [InitializeAsync\(this IServiceCollection\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Modify.InitializeAsync(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection) 'DiGi\.User\.WebAPI\.Modify\.InitializeAsync\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)'). It keeps no cache, DiGi.Node caches the answers itself. A database error is logged and answered as a read that failed, never as an account that does not exist.
+
+```csharp
+public class UserDirectory : DiGi.Node.Interfaces.IUserDirectory
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserDirectory
+
+Implements [DiGi\.Node\.Interfaces\.IUserDirectory](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory 'DiGi\.Node\.Interfaces\.IUserDirectory')
+### Constructors
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.UserDirectory(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter)'></a>
+
+## UserDirectory\(UserPostgreSQLConverter\) Constructor
+
+Initializes a new instance of the [UserDirectory](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserDirectory 'DiGi\.User\.WebAPI\.Classes\.UserDirectory') class\.
+
+```csharp
+public UserDirectory(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.UserDirectory(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).userPostgreSQLConverter'></a>
+
+`userPostgreSQLConverter` [DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter')
+
+The converter the accounts are read through\.
+### Methods
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.ExistingUserIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken)'></a>
+
+## UserDirectory\.ExistingUserIdsAsync\(IEnumerable\<int\>, int, CancellationToken\) Method
+
+Gets those of the identifiers that belong to an existing account\. This is the only answer from which an account is taken to be gone\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<int>?> ExistingUserIdsAsync(System.Collections.Generic.IEnumerable<int>? userIds, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.ExistingUserIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).userIds'></a>
+
+`userIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The identifiers\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.ExistingUserIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a database command in seconds\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.ExistingUserIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+Implements [ExistingUserIdsAsync\(IEnumerable&lt;int&gt;, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.existinguseridsasync#digi-node-interfaces-iuserdirectory-existinguseridsasync(system-collections-generic-ienumerable{system-int32}-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.ExistingUserIdsAsync\(System\.Collections\.Generic\.IEnumerable\{System\.Int32\},System\.Int32,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The existing identifiers, empty when none exists; null when they could not be read, which says nothing about any account\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.IsSharedDataWriterAsync(int,int,System.Threading.CancellationToken)'></a>
+
+## UserDirectory\.IsSharedDataWriterAsync\(int, int, CancellationToken\) Method
+
+Gets the answer whether an account may write shared data\.
+
+```csharp
+public System.Threading.Tasks.Task<bool> IsSharedDataWriterAsync(int userId, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.IsSharedDataWriterAsync(int,int,System.Threading.CancellationToken).userId'></a>
+
+`userId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the account\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.IsSharedDataWriterAsync(int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a database command in seconds\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.IsSharedDataWriterAsync(int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+Implements [IsSharedDataWriterAsync\(int, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.isshareddatawriterasync#digi-node-interfaces-iuserdirectory-isshareddatawriterasync(system-int32-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.IsSharedDataWriterAsync\(System\.Int32,System\.Int32,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the account may; false when it may not, does not exist or could not be read\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(int,int,System.Threading.CancellationToken)'></a>
+
+## UserDirectory\.TryGetUserAsync\(int, int, CancellationToken\) Method
+
+Gets the account with an identifier\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUser?> TryGetUserAsync(int userId, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(int,int,System.Threading.CancellationToken).userId'></a>
+
+`userId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the account\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a database command in seconds\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+Implements [TryGetUserAsync\(int, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.trygetuserasync#digi-node-interfaces-iuserdirectory-trygetuserasync(system-int32-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.TryGetUserAsync\(System\.Int32,System\.Int32,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUser](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuser 'DiGi\.Node\.Classes\.NodeUser')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The account, or null when there is no such account or it could not be read\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(string,int,System.Threading.CancellationToken)'></a>
+
+## UserDirectory\.TryGetUserAsync\(string, int, CancellationToken\) Method
+
+Gets the account with an email\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUser?> TryGetUserAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(string,int,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a database command in seconds\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+Implements [TryGetUserAsync\(string, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.trygetuserasync#digi-node-interfaces-iuserdirectory-trygetuserasync(system-string-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.TryGetUserAsync\(System\.String,System\.Int32,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUser](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuser 'DiGi\.Node\.Classes\.NodeUser')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The account, or null when there is no such account or it could not be read\.
+
 <a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter'></a>
 
 ## UserModelKeyParameter Class

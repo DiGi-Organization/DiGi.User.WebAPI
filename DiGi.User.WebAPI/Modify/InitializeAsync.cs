@@ -116,6 +116,10 @@ namespace DiGi.User.WebAPI
             // of other extensions that take this validator do, for the scope they name. A converter without connection
             // data makes every lookup answer null, so the tokens deny by default like login does.
             serviceCollection.AddSingleton<DiGi.WebAPI.Interfaces.IAccessTokenValidator>(serviceProvider => new Classes.UserAccessTokenValidator(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
+
+            // DiGi.Node reads accounts only through this directory. Without it every node route of a signed-in
+            // user answers 401, which the web pages take for an expired session.
+            serviceCollection.AddSingleton<DiGi.Node.Interfaces.IUserDirectory>(serviceProvider => new Classes.UserDirectory(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
         }
     }
 }
