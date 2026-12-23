@@ -1070,7 +1070,7 @@ True when the account may; false when it may not, does not exist or could not be
 Gets the account with an identifier\.
 
 ```csharp
-public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUser?> TryGetUserAsync(int userId, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUserResult?> TryGetUserAsync(int userId, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
@@ -1095,8 +1095,8 @@ The cancellation token\.
 Implements [TryGetUserAsync\(int, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.trygetuserasync#digi-node-interfaces-iuserdirectory-trygetuserasync(system-int32-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.TryGetUserAsync\(System\.Int32,System\.Int32,System\.Threading\.CancellationToken\)')
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUser](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuser 'DiGi\.Node\.Classes\.NodeUser')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The account, or null when there is no such account or it could not be read\.
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUserResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuserresult 'DiGi\.Node\.Classes\.NodeUserResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer, holding no account when there is no such account; null when the accounts could not be read, which says nothing about any account\.
 
 <a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(string,int,System.Threading.CancellationToken)'></a>
 
@@ -1105,7 +1105,7 @@ The account, or null when there is no such account or it could not be read\.
 Gets the account with an email\.
 
 ```csharp
-public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUser?> TryGetUserAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+public System.Threading.Tasks.Task<DiGi.Node.Classes.NodeUserResult?> TryGetUserAsync(string? email, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
@@ -1130,8 +1130,8 @@ The cancellation token\.
 Implements [TryGetUserAsync\(string, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.trygetuserasync#digi-node-interfaces-iuserdirectory-trygetuserasync(system-string-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.TryGetUserAsync\(System\.String,System\.Int32,System\.Threading\.CancellationToken\)')
 
 #### Returns
-[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUser](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuser 'DiGi\.Node\.Classes\.NodeUser')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The account, or null when there is no such account or it could not be read\.
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Node\.Classes\.NodeUserResult](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeuserresult 'DiGi\.Node\.Classes\.NodeUserResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The answer, holding no account when there is no such account; null when the accounts could not be read, which says nothing about any account\.
 
 <a name='DiGi.User.WebAPI.Classes.UserModelKeyParameter'></a>
 

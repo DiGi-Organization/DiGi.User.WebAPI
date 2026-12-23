@@ -27,12 +27,18 @@ namespace DiGi.User.WebAPI.Classes
         }
 
         /// <inheritdoc/>
-        public async Task<NodeUser?> TryGetUserAsync(string? email, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        public async Task<NodeUserResult?> TryGetUserAsync(string? email, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
+            // A converter with no configuration reads nothing, which says nothing about the account.
+            if (userPostgreSQLConverter.ConnectionData is null)
+            {
+                return null;
+            }
+
             try
             {
                 int? userId = await userPostgreSQLConverter.GetUserIdByEmailAsync(email, commandTimeout, cancellationToken);
-                return userId is null ? null : new NodeUser(userId.Value, email);
+                return new NodeUserResult(userId is null ? null : new NodeUser(userId.Value, email));
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -46,12 +52,17 @@ namespace DiGi.User.WebAPI.Classes
         }
 
         /// <inheritdoc/>
-        public async Task<NodeUser?> TryGetUserAsync(int userId, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        public async Task<NodeUserResult?> TryGetUserAsync(int userId, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
+            if (userPostgreSQLConverter.ConnectionData is null)
+            {
+                return null;
+            }
+
             try
             {
                 User.Classes.User? user = await userPostgreSQLConverter.GetUserByIdAsync(userId, commandTimeout, cancellationToken);
-                return user is null ? null : new NodeUser(userId, user.Email);
+                return new NodeUserResult(user is null ? null : new NodeUser(userId, user.Email));
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
