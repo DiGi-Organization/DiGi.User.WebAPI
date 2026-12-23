@@ -1,5 +1,10 @@
 using DiGi.User.PostgreSQL.Classes;
+using DiGi.WebAPI;
+using DiGi.WebAPI.Classes;
+using DiGi.WebAPI.Enums;
+using DiGi.WebAPI.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -7,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace DiGi.User.WebAPI
@@ -15,7 +21,11 @@ namespace DiGi.User.WebAPI
     {
         /// <summary>
         /// Initializes the authentication and authorization services for the Web API, including security key management,
-        /// token revocation and the PostgreSQL converters the controllers read users from.
+        /// token revocation, the check of ended sessions and the PostgreSQL converters the controllers read users from.
+        /// <para>A session token is accepted only when it has not been revoked and the account's sessions have not been
+        /// ended since its user signed in (<c>users.sessions_valid_from</c>, read through
+        /// <see cref="SessionValidityStore"/>). When that moment cannot be read the request answers 503, not 401, which
+        /// the web pages would take as a spent session.</para>
         /// </summary>
         /// <param name="serviceCollection">The <see cref="IServiceCollection"/> to add services to.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
@@ -33,6 +43,11 @@ namespace DiGi.User.WebAPI
 
             DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore = new();
             serviceCollection.AddSingleton(tokenRevocationStore);
+
+            // Ends sessions by a password change. Registered once for the whole service host: the other extensions
+            // resolve the same store (DiGi-Organization/DiGi.GIS.WebAPI#113).
+            serviceCollection.TryAddSingleton<ISessionsValidFromProvider>(serviceProvider => new Classes.UserSessionsValidFromProvider(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
+            serviceCollection.TryAddSingleton(serviceProvider => new SessionValidityStore(serviceProvider.GetRequiredService<ISessionsValidFromProvider>(), serviceProvider.GetService<TimeProvider>()));
 
             // The limiter of sign-in attempts (21 §6). Whose forwarded client address is accepted is a setting of
             // the deployment - it names the deployment's own proxy and relays - so it comes from the environment
@@ -52,12 +67,39 @@ namespace DiGi.User.WebAPI
             {
                 options.Events = new JwtBearerEvents
                 {
-                    OnTokenValidated = tokenValidatedContext =>
+                    OnTokenValidated = async tokenValidatedContext =>
                     {
-                        string? jti = tokenValidatedContext.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                        ClaimsPrincipal? claimsPrincipal = tokenValidatedContext.Principal;
+
+                        string? jti = claimsPrincipal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
                         if (tokenRevocationStore.IsRevoked(jti))
                         {
                             tokenValidatedContext.Fail("Token has been revoked.");
+                            return;
+                        }
+
+                        // The time of the password rather than of the token: a refresh writes a new issue time, so a
+                        // session signed in before a password change would otherwise survive by being refreshed.
+                        SessionValidityStore sessionValidityStore = tokenValidatedContext.HttpContext.RequestServices.GetRequiredService<SessionValidityStore>();
+                        SessionValidity sessionValidity = await sessionValidityStore.SessionValidityAsync(claimsPrincipal?.FindFirst(ClaimTypes.Email)?.Value, claimsPrincipal.AuthenticatedAt() ?? claimsPrincipal.IssuedAt(), tokenValidatedContext.HttpContext.RequestAborted);
+                        if (sessionValidity == SessionValidity.Valid)
+                        {
+                            return;
+                        }
+
+                        if (sessionValidity == SessionValidity.Unavailable)
+                        {
+                            tokenValidatedContext.HttpContext.Items[Constants.Session.UnavailableItemKey] = true;
+                        }
+
+                        tokenValidatedContext.Fail("The session has ended or cannot be checked.");
+                    },
+                    OnChallenge = jwtBearerChallengeContext =>
+                    {
+                        if (jwtBearerChallengeContext.HttpContext.Items.ContainsKey(Constants.Session.UnavailableItemKey))
+                        {
+                            jwtBearerChallengeContext.HandleResponse();
+                            jwtBearerChallengeContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
                         }
 
                         return Task.CompletedTask;
@@ -103,9 +145,9 @@ namespace DiGi.User.WebAPI
             }
 
             // UserController takes a UserPostgreSQLConverter, and a controller is activated per request: without a
-            // registration, activation throws and EVERY endpoint answers 500 - including session, refresh and logout,
-            // which never touch the database. A converter with no connection data keeps those working and makes login
-            // deny by default, because its own guards return null before a connection is ever opened.
+            // registration, activation throws and EVERY endpoint answers 500. A converter with no connection data
+            // makes login deny by default, because its own guards return null before a connection is ever opened, and
+            // every signed-in request answer 503, because an ended session cannot be told from a live one.
             if (userPostgreSQLConverters is null || userPostgreSQLConverters.Count == 0)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "No {Type} configured. Place {FileName} in {Directory}. Login denies every request until it is present.", nameof(UserPostgreSQLConverter), PostgreSQL.Constants.FileName.PostgreSQL_Main, directory_Extension ?? string.Empty);

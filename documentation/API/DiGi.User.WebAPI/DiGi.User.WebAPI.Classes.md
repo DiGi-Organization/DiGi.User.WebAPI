@@ -333,9 +333,9 @@ public class UserController : DiGi.WebAPI.Classes.WebAPIController
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Microsoft\.AspNetCore\.Mvc\.ControllerBase](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllerbase 'Microsoft\.AspNetCore\.Mvc\.ControllerBase') → [DiGi\.WebAPI\.Classes\.WebAPIController](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.webapicontroller 'DiGi\.WebAPI\.Classes\.WebAPIController') → UserController
 ### Constructors
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter)'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore)'></a>
 
-## UserController\(SecurityKeyManager, TokenRevocationStore, UserPostgreSQLConverter, SignInAttemptLimiter\) Constructor
+## UserController\(SecurityKeyManager, TokenRevocationStore, UserPostgreSQLConverter, SignInAttemptLimiter, SessionValidityStore\) Constructor
 
 Initializes a new instance of the [UserController](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserController 'DiGi\.User\.WebAPI\.Classes\.UserController') class\.
 
@@ -343,33 +343,39 @@ This is deliberately the only public constructor: a second one makes the control
             activator and every endpoint answers 500 at request time, with the build still green.
 
 ```csharp
-public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter, DiGi.User.WebAPI.Classes.SignInAttemptLimiter signInAttemptLimiter);
+public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter, DiGi.User.WebAPI.Classes.SignInAttemptLimiter signInAttemptLimiter, DiGi.WebAPI.Classes.SessionValidityStore sessionValidityStore);
 ```
 #### Parameters
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).securityKeyManager'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore).securityKeyManager'></a>
 
 `securityKeyManager` [DiGi\.WebAPI\.Classes\.SecurityKeyManager](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.securitykeymanager 'DiGi\.WebAPI\.Classes\.SecurityKeyManager')
 
 The security key manager used for managing cryptographic keys\.
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).tokenRevocationStore'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore).tokenRevocationStore'></a>
 
 `tokenRevocationStore` [DiGi\.WebAPI\.Classes\.TokenRevocationStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.tokenrevocationstore 'DiGi\.WebAPI\.Classes\.TokenRevocationStore')
 
 The token revocation store used for terminating sessions\.
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).userPostgreSQLConverter'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore).userPostgreSQLConverter'></a>
 
 `userPostgreSQLConverter` [DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter')
 
 The converter used to read users and their credentials from PostgreSQL\.
 
-<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter).signInAttemptLimiter'></a>
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore).signInAttemptLimiter'></a>
 
 `signInAttemptLimiter` [SignInAttemptLimiter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.SignInAttemptLimiter 'DiGi\.User\.WebAPI\.Classes\.SignInAttemptLimiter')
 
 The limiter counting failed sign\-in attempts against the address each one came from\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.UserController(DiGi.WebAPI.Classes.SecurityKeyManager,DiGi.WebAPI.Classes.TokenRevocationStore,DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter,DiGi.User.WebAPI.Classes.SignInAttemptLimiter,DiGi.WebAPI.Classes.SessionValidityStore).sessionValidityStore'></a>
+
+`sessionValidityStore` [DiGi\.WebAPI\.Classes\.SessionValidityStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.sessionvaliditystore 'DiGi\.WebAPI\.Classes\.SessionValidityStore')
+
+The store refusing the sessions a password change has ended; the password change drops what it remembers of the account\.
 ### Methods
 
 <a name='DiGi.User.WebAPI.Classes.UserController.AddAssistantUsageAsync(DiGi.User.WebAPI.Classes.AssistantUsageParameter,System.Threading.CancellationToken)'></a>
@@ -400,6 +406,37 @@ A cancellation token that can be used by other objects or threads to receive not
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the totals of the day, 400 for a missing body or a negative count, 401 without a session, 403 for a call of an AI model, 413 when the body is too large, 415 when it is not JSON, or 503 when the count could not be read or written\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.ChangePasswordAsync(DiGi.User.WebAPI.Classes.UserPasswordParameter,System.Threading.CancellationToken)'></a>
+
+## UserController\.ChangePasswordAsync\(UserPasswordParameter, CancellationToken\) Method
+
+Changes the password of the authenticated user, ends every other session of the account and answers a new token for the calling one\.
+
+The account is the one whose email the presented token carries. A current password that does not match is refused exactly like a wrong password at `user/login`: the same 401, the same work, and it counts against the same limits (429). The new password must pass [DiGi\.User\.PostgreSQL\.Query\.IsPasswordAcceptable\(System\.String,System\.String\)](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.query.ispasswordacceptable#digi-user-postgresql-query-ispasswordacceptable(system-string-system-string) 'DiGi\.User\.PostgreSQL\.Query\.IsPasswordAcceptable\(System\.String,System\.String\)'), otherwise the answer is 400. Nothing is stored for either refusal.
+
+The password, `users.sessions_valid_from` and the end of the personal access tokens - unless [EndAccessTokens](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserPasswordParameter.EndAccessTokens 'DiGi\.User\.WebAPI\.Classes\.UserPasswordParameter\.EndAccessTokens') is false - are written in one transaction. Every token signed in before that moment is then refused, the presented one included, and cannot be refreshed. The answered token counts as signed in at the moment of the change, because the current password has just been proven.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ChangePasswordAsync(DiGi.User.WebAPI.Classes.UserPasswordParameter? userPasswordParameter, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.ChangePasswordAsync(DiGi.User.WebAPI.Classes.UserPasswordParameter,System.Threading.CancellationToken).userPasswordParameter'></a>
+
+`userPasswordParameter` [UserPasswordParameter](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserPasswordParameter 'DiGi\.User\.WebAPI\.Classes\.UserPasswordParameter')
+
+The current password, the new one and the choice about the personal access tokens\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.ChangePasswordAsync(DiGi.User.WebAPI.Classes.UserPasswordParameter,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+A cancellation token that can be used by other objects or threads to receive notice of cancellation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the new token; 400 for a missing body or a refused new password; 401 without a session or for a wrong current password; 404 when the account is gone; 429 with a `Retry-After` header when a limit of failures is reached; 500 when the token cannot be issued; 503 when the presented session cannot be checked\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.CreateAccessTokenAsync(DiGi.User.WebAPI.Classes.UserAccessTokenParameter,System.Threading.CancellationToken)'></a>
 
@@ -733,6 +770,29 @@ public Microsoft.AspNetCore.Mvc.IActionResult Logout();
 #### Returns
 [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')  
 An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') confirming the revocation, a bad request when the token cannot be revoked, or an authorization error\.
+
+<a name='DiGi.User.WebAPI.Classes.UserController.PasswordFailure(string)'></a>
+
+## UserController\.PasswordFailure\(string\) Method
+
+Counts a password that did not match and answers it: 401, or 429 with `Retry-After` when the failure reaches a limit\.
+
+Failures are counted here, and only here: a correct password is accepted whatever the counters say, so a limit can only ever be reached through failures - which is what stops one caller's failures from keeping the owner of the account out of it. An unknown account counts the same, so the 429 does not tell the two apart either.
+
+```csharp
+private Microsoft.AspNetCore.Mvc.IActionResult PasswordFailure(string email);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserController.PasswordFailure(string).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The email of the account the password was presented for\.
+
+#### Returns
+[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')  
+The refusal\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.ReadPresentedToken()'></a>
 
@@ -1357,6 +1417,136 @@ public System.Nullable<System.DateTimeOffset> Used { get; set; }
 
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.User.WebAPI.Classes.UserPasswordParameter'></a>
+
+## UserPasswordParameter Class
+
+The body of `POST user/password/change`: the current password of the signed\-in user, the new one, and what happens to their personal access tokens\.
+
+These property names are the wire contract of that route: a relay sends them over HTTP and nothing checks them at compile time (Coding - WebAPI Contracts, section 5).
+
+The account is not named here: it is the one the bearer token carries.
+
+```csharp
+public class UserPasswordParameter
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserPasswordParameter
+### Properties
+
+<a name='DiGi.User.WebAPI.Classes.UserPasswordParameter.CurrentPassword'></a>
+
+## UserPasswordParameter\.CurrentPassword Property
+
+Gets or sets the password the account has now\. Required\.
+
+```csharp
+public string? CurrentPassword { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserPasswordParameter.EndAccessTokens'></a>
+
+## UserPasswordParameter\.EndAccessTokens Property
+
+Gets or sets whether the personal access tokens of the account end with the password; null, as when the body does not send it, ends them\.
+
+```csharp
+public System.Nullable<bool> EndAccessTokens { get; set; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.User.WebAPI.Classes.UserPasswordParameter.NewPassword'></a>
+
+## UserPasswordParameter\.NewPassword Property
+
+Gets or sets the password to set, checked by [DiGi\.User\.PostgreSQL\.Query\.IsPasswordAcceptable\(System\.String,System\.String\)](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.query.ispasswordacceptable#digi-user-postgresql-query-ispasswordacceptable(system-string-system-string) 'DiGi\.User\.PostgreSQL\.Query\.IsPasswordAcceptable\(System\.String,System\.String\)')\. Required\.
+
+```csharp
+public string? NewPassword { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider'></a>
+
+## UserSessionsValidFromProvider Class
+
+Reads `users.sessions_valid_from` for [DiGi\.WebAPI\.Classes\.SessionValidityStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.sessionvaliditystore 'DiGi\.WebAPI\.Classes\.SessionValidityStore'), which refuses the sessions a password change has ended\.
+
+Registered as a singleton by [InitializeAsync\(this IServiceCollection\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Modify.InitializeAsync(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection) 'DiGi\.User\.WebAPI\.Modify\.InitializeAsync\(this Microsoft\.Extensions\.DependencyInjection\.IServiceCollection\)'). A value that cannot be read throws, so that the store denies: null would let every session of the account through.
+
+```csharp
+public class UserSessionsValidFromProvider : DiGi.WebAPI.Interfaces.ISessionsValidFromProvider
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserSessionsValidFromProvider
+
+Implements [DiGi\.WebAPI\.Interfaces\.ISessionsValidFromProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.isessionsvalidfromprovider 'DiGi\.WebAPI\.Interfaces\.ISessionsValidFromProvider')
+### Constructors
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider.UserSessionsValidFromProvider(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter)'></a>
+
+## UserSessionsValidFromProvider\(UserPostgreSQLConverter\) Constructor
+
+Initializes a new instance of the [UserSessionsValidFromProvider](DiGi.User.WebAPI.Classes.md#DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider 'DiGi\.User\.WebAPI\.Classes\.UserSessionsValidFromProvider') class\.
+
+```csharp
+public UserSessionsValidFromProvider(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter userPostgreSQLConverter);
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider.UserSessionsValidFromProvider(DiGi.User.PostgreSQL.Classes.UserPostgreSQLConverter).userPostgreSQLConverter'></a>
+
+`userPostgreSQLConverter` [DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.user.postgresql.classes.userpostgresqlconverter 'DiGi\.User\.PostgreSQL\.Classes\.UserPostgreSQLConverter')
+
+The converter whose connection data addresses the user database\.
+### Methods
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken)'></a>
+
+## UserSessionsValidFromProvider\.SessionsValidFromAsync\(string, CancellationToken\) Method
+
+Reads from when the sessions of one account are valid\.
+
+A database whose users table does not have the column yet answers null: only a write adds the column, a password change among them, so no moment has been stored there. Without this every signed-in request would be refused between a deployment and the first write.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>> SessionsValidFromAsync(string email, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken).email'></a>
+
+`email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The e\-mail of the account\.
+
+<a name='DiGi.User.WebAPI.Classes.UserSessionsValidFromProvider.SessionsValidFromAsync(string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+Implements [SessionsValidFromAsync\(string, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.isessionsvalidfromprovider.sessionsvalidfromasync#digi-webapi-interfaces-isessionsvalidfromprovider-sessionsvalidfromasync(system-string-system-threading-cancellationtoken) 'DiGi\.WebAPI\.Interfaces\.ISessionsValidFromProvider\.SessionsValidFromAsync\(System\.String,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The moment a session of the account must not be older than, or null when no moment ends them\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+There is no connection data for the user database\.
+
+[Npgsql\.NpgsqlException](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlexception 'Npgsql\.NpgsqlException')  
+The value could not be read from the database\.
 
 <a name='DiGi.User.WebAPI.Classes.UserSettings'></a>
 

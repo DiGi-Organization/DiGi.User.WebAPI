@@ -200,6 +200,19 @@ public static readonly TimeSpan TokenLifetime;
 #### Field Value
 [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
+<a name='DiGi.User.WebAPI.Constants.Session.UnavailableItemKey'></a>
+
+## Session\.UnavailableItemKey Field
+
+The key of `HttpContext.Items` by which the token check tells the challenge that a session could not be checked, so it answers 503 rather than 401\.
+
+```csharp
+public const string UnavailableItemKey = "DiGi.User.WebAPI.SessionUnavailable";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.User.WebAPI.Constants.SignIn'></a>
 
 ## SignIn Class

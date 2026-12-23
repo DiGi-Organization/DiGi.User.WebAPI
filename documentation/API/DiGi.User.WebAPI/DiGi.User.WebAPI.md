@@ -14,9 +14,9 @@ public static class Create
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Create
 ### Methods
 
-<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_)'></a>
+<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_,System.Nullable_System.DateTimeOffset_)'></a>
 
-## Create\.TokenString\(this SecurityKeyManager, string, Nullable\<DateTimeOffset\>\) Method
+## Create\.TokenString\(this SecurityKeyManager, string, Nullable\<DateTimeOffset\>, Nullable\<DateTimeOffset\>\) Method
 
 Creates a signed JWT string identifying the given email, carrying a fresh JWT identifier \(jti claim\) and expiring after the session token lifetime\.
 
@@ -24,28 +24,36 @@ Each call starts an independent session: the fresh jti makes the issued token in
 
 The token's own age says nothing about when the user last entered their password, because a refresh issues a new one without it. That time travels in the `auth_time` claim: login sets it, a refresh copies it.
 
+Every token carries its issue time in the `iat` claim.
+
 ```csharp
-public static string? TokenString(this DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager, string? email, System.Nullable<System.DateTimeOffset> authenticatedAt=null);
+public static string? TokenString(this DiGi.WebAPI.Classes.SecurityKeyManager? securityKeyManager, string? email, System.Nullable<System.DateTimeOffset> authenticatedAt=null, System.Nullable<System.DateTimeOffset> issuedAt=null);
 ```
 #### Parameters
 
-<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_).securityKeyManager'></a>
+<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_,System.Nullable_System.DateTimeOffset_).securityKeyManager'></a>
 
 `securityKeyManager` [DiGi\.WebAPI\.Classes\.SecurityKeyManager](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.securitykeymanager 'DiGi\.WebAPI\.Classes\.SecurityKeyManager')
 
 The security key manager providing the active signing key\.
 
-<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_).email'></a>
+<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_,System.Nullable_System.DateTimeOffset_).email'></a>
 
 `email` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The email of the identity the token is issued for\.
 
-<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_).authenticatedAt'></a>
+<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_,System.Nullable_System.DateTimeOffset_).authenticatedAt'></a>
 
 `authenticatedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 When the user entered their password, written as the `auth_time` claim; null writes none, and the session never counts as fresh\.
+
+<a name='DiGi.User.WebAPI.Create.TokenString(thisDiGi.WebAPI.Classes.SecurityKeyManager,string,System.Nullable_System.DateTimeOffset_,System.Nullable_System.DateTimeOffset_).issuedAt'></a>
+
+`issuedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The issue time written as the `iat` claim; null writes the present time\. A password change passes its own moment, which the database clock may put a little ahead of this host's\.
 
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
@@ -106,7 +114,12 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 ## Modify\.InitializeAsync\(this IServiceCollection\) Method
 
 Initializes the authentication and authorization services for the Web API, including security key management,
-token revocation and the PostgreSQL converters the controllers read users from\.
+token revocation, the check of ended sessions and the PostgreSQL converters the controllers read users from\.
+
+A session token is accepted only when it has not been revoked and the account's sessions have not been
+            ended since its user signed in (`users.sessions_valid_from`, read through
+            [DiGi\.WebAPI\.Classes\.SessionValidityStore](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.sessionvaliditystore 'DiGi\.WebAPI\.Classes\.SessionValidityStore')). When that moment cannot be read the request answers 503, not 401, which
+            the web pages would take as a spent session.
 
 ```csharp
 public static System.Threading.Tasks.Task InitializeAsync(this Microsoft.Extensions.DependencyInjection.IServiceCollection serviceCollection);

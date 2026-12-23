@@ -31,6 +31,8 @@ namespace DiGi.User.WebAPI.Classes
 
         private readonly SignInAttemptLimiter signInAttemptLimiter;
 
+        private readonly DiGi.WebAPI.Classes.SessionValidityStore sessionValidityStore;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="UserController"/> class.
         /// <para>This is deliberately the only public constructor: a second one makes the controller ambiguous to the
@@ -40,12 +42,14 @@ namespace DiGi.User.WebAPI.Classes
         /// <param name="tokenRevocationStore">The token revocation store used for terminating sessions.</param>
         /// <param name="userPostgreSQLConverter">The converter used to read users and their credentials from PostgreSQL.</param>
         /// <param name="signInAttemptLimiter">The limiter counting failed sign-in attempts against the address each one came from.</param>
-        public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, UserPostgreSQLConverter userPostgreSQLConverter, SignInAttemptLimiter signInAttemptLimiter)
+        /// <param name="sessionValidityStore">The store refusing the sessions a password change has ended; the password change drops what it remembers of the account.</param>
+        public UserController(DiGi.WebAPI.Classes.SecurityKeyManager securityKeyManager, DiGi.WebAPI.Classes.TokenRevocationStore tokenRevocationStore, UserPostgreSQLConverter userPostgreSQLConverter, SignInAttemptLimiter signInAttemptLimiter, DiGi.WebAPI.Classes.SessionValidityStore sessionValidityStore)
         {
             this.securityKeyManager = securityKeyManager;
             this.tokenRevocationStore = tokenRevocationStore;
             this.userPostgreSQLConverter = userPostgreSQLConverter;
             this.signInAttemptLimiter = signInAttemptLimiter;
+            this.sessionValidityStore = sessionValidityStore;
         }
 
         // This endpoint is protected
@@ -404,20 +408,8 @@ namespace DiGi.User.WebAPI.Classes
             UserCredential? userCredential = await userPostgreSQLConverter.GetUserCredentialAsync(userLogin.Email, cancellationToken: cancellationToken);
             if (!userCredential.IsPasswordValid(userLogin.Password))
             {
-                // Counted here, and only here: a correct password is accepted whatever the counters say, so a
-                // limit can only ever be reached through failures - which is what stops one caller's failures from
-                // keeping the owner of the account out of it. An unknown account lands here too and counts the
-                // same, so the 429 does not tell the two apart either.
-                TimeSpan? retryAfter = signInAttemptLimiter.RecordFailure(signInAttemptLimiter.ClientAddress(HttpContext), userLogin.Email);
-                if (retryAfter is not null)
-                {
-                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Login refused: too many failed attempts for {Email}", userLogin.Email);
-                    Response.Headers["Retry-After"] = ((int)Math.Max(1, Math.Ceiling(retryAfter.Value.TotalSeconds))).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    return StatusCode(StatusCodes.Status429TooManyRequests);
-                }
-
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, userCredential is null ? "Login rejected: no stored credential for {Email}" : "Login rejected: password mismatch for {Email}", userLogin.Email);
-                return Unauthorized();
+                return PasswordFailure(userLogin.Email);
             }
 
             string? tokenString = securityKeyManager.TokenString(userLogin.Email, DateTimeOffset.UtcNow);
@@ -514,6 +506,25 @@ namespace DiGi.User.WebAPI.Classes
             tokenRevocationStore.Revoke(jti, new DateTimeOffset(jwtSecurityToken.ValidTo, TimeSpan.Zero));
 
             return Ok(new { Message = "Session terminated. The presented token is revoked until its expiration." });
+        }
+
+        /// <summary>
+        /// Counts a password that did not match and answers it: 401, or 429 with <c>Retry-After</c> when the failure reaches a limit.
+        /// <para>Failures are counted here, and only here: a correct password is accepted whatever the counters say, so a limit can only ever be reached through failures - which is what stops one caller's failures from keeping the owner of the account out of it. An unknown account counts the same, so the 429 does not tell the two apart either.</para>
+        /// </summary>
+        /// <param name="email">The email of the account the password was presented for.</param>
+        /// <returns>The refusal.</returns>
+        private IActionResult PasswordFailure(string email)
+        {
+            TimeSpan? retryAfter = signInAttemptLimiter.RecordFailure(signInAttemptLimiter.ClientAddress(HttpContext), email);
+            if (retryAfter is null)
+            {
+                return Unauthorized();
+            }
+
+            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Password refused: too many failed attempts for {Email}", email);
+            Response.Headers["Retry-After"] = ((int)Math.Max(1, Math.Ceiling(retryAfter.Value.TotalSeconds))).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return StatusCode(StatusCodes.Status429TooManyRequests);
         }
 
         /// <summary>

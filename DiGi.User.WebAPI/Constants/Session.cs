@@ -16,5 +16,10 @@ namespace DiGi.User.WebAPI.Constants
         /// The request header by which a DiGi host marks a call made for an AI model rather than by the user. It can only lower what a request may do.
         /// </summary>
         public const string SubjectHeaderName = "X-DiGi-Subject";
+
+        /// <summary>
+        /// The key of <c>HttpContext.Items</c> by which the token check tells the challenge that a session could not be checked, so it answers 503 rather than 401.
+        /// </summary>
+        public const string UnavailableItemKey = "DiGi.User.WebAPI.SessionUnavailable";
     }
 }
