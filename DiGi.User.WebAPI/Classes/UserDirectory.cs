@@ -11,7 +11,7 @@ namespace DiGi.User.WebAPI.Classes
 {
     /// <summary>
     /// Reads accounts for DiGi.Node from the user database (<see cref="IUserDirectory"/>), so that DiGi.Node never holds the connection to it.
-    /// <para>Registered as a singleton by <see cref="Modify.InitializeAsync(Microsoft.Extensions.DependencyInjection.IServiceCollection)"/>. It keeps no cache, DiGi.Node caches the answers itself. A database error is logged and answered as a read that failed, never as an account that does not exist.</para>
+    /// <para>Registered as a singleton by <see cref="Modify.InitializeAsync(Microsoft.Extensions.DependencyInjection.IServiceCollection)"/>. It keeps no cache, and nothing caches its answers: every check reads the user database. A database error is logged and answered as a read that failed, never as an account that does not exist.</para>
     /// </summary>
     public class UserDirectory : IUserDirectory
     {
