@@ -502,7 +502,7 @@ A cancellation token that can be used by other objects or threads to receive not
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored\.
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored\. A call with the subject header of an AI model answers 403 `NotForModels`\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.CreateModelAsync(DiGi.User.WebAPI.Classes.UserModelParameter,System.Threading.CancellationToken)'></a>
 
@@ -583,7 +583,7 @@ A cancellation token that can be used by other objects or threads to receive not
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the token descriptions, or an authorization error, or 500 when they could not be read\.
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult') containing the token descriptions, or an authorization error, or 500 when they could not be read\. A call with the subject header of an AI model answers 403 `NotForModels`\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.GetAssistantAccessAsync(System.Threading.CancellationToken)'></a>
 
@@ -886,7 +886,7 @@ A cancellation token that can be used by other objects or threads to receive not
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session\.
+An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult'): 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session\. A call with the subject header of an AI model answers 403 `NotForModels`\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController.SetAssistantSettingAsync(DiGi.User.WebAPI.Classes.AssistantSettingParameter,System.Threading.CancellationToken)'></a>
 
@@ -1157,6 +1157,41 @@ Implements [IsSharedDataWriterAsync\(int, int, CancellationToken\)](https://lear
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when the account may; false when it may not, does not exist or could not be read\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.NodeAccessTokensAsync(System.Nullable_int_,int,System.Threading.CancellationToken)'></a>
+
+## UserDirectory\.NodeAccessTokensAsync\(Nullable\<int\>, int, CancellationToken\) Method
+
+Gets the active personal access tokens of the node scopes: not revoked and not expired\. A token itself is never part of the answer\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Node.Classes.NodeAccessToken>?> NodeAccessTokensAsync(System.Nullable<int> userId=null, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.NodeAccessTokensAsync(System.Nullable_int_,int,System.Threading.CancellationToken).userId'></a>
+
+`userId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The account, or null for every account\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.NodeAccessTokensAsync(System.Nullable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a database command in seconds\.
+
+<a name='DiGi.User.WebAPI.Classes.UserDirectory.NodeAccessTokensAsync(System.Nullable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+Implements [NodeAccessTokensAsync\(Nullable&lt;int&gt;, int, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.node.interfaces.iuserdirectory.nodeaccesstokensasync#digi-node-interfaces-iuserdirectory-nodeaccesstokensasync(system-nullable{system-int32}-system-int32-system-threading-cancellationtoken) 'DiGi\.Node\.Interfaces\.IUserDirectory\.NodeAccessTokensAsync\(System\.Nullable\{System\.Int32\},System\.Int32,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Node\.Classes\.NodeAccessToken](https://learn.microsoft.com/en-us/dotnet/api/digi.node.classes.nodeaccesstoken 'DiGi\.Node\.Classes\.NodeAccessToken')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The tokens, empty when there is none; null when they could not be read, which says nothing about any token\.
 
 <a name='DiGi.User.WebAPI.Classes.UserDirectory.TryGetUserAsync(int,int,System.Threading.CancellationToken)'></a>
 

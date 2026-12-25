@@ -154,12 +154,13 @@ namespace DiGi.User.WebAPI.Classes
         /// <para>Session only: the route sits behind <c>[Authorize]</c>, which accepts the one-hour session JWT and never a personal access token, so a token cannot be used to manage tokens.</para>
         /// </summary>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>An <see cref="IActionResult"/> containing the token descriptions, or an authorization error, or 500 when they could not be read.</returns>
+        /// <returns>An <see cref="IActionResult"/> containing the token descriptions, or an authorization error, or 500 when they could not be read. A call with the subject header of an AI model answers 403 <c>NotForModels</c>.</returns>
         [HttpGet("accesstokens", Name = $"{nameof(UserController)}_{nameof(GetAccessTokensAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [Authorize]
         [ProducesResponseType(typeof(List<UserAccessToken>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetAccessTokensAsync(CancellationToken cancellationToken = default)
         {
@@ -169,6 +170,12 @@ namespace DiGi.User.WebAPI.Classes
             if (string.IsNullOrWhiteSpace(userEmail))
             {
                 return Unauthorized();
+            }
+
+            // Any value closes the route: a model never reads, creates or revokes a token.
+            if (Request.Headers.ContainsKey(Constants.Session.SubjectHeaderName))
+            {
+                return Forbidden("NotForModels", "An AI model cannot do this.");
             }
 
             List<UserAccessToken>? userAccessTokens = await userPostgreSQLConverter.GetUserAccessTokensAsync(userEmail, cancellationToken: cancellationToken);
@@ -188,13 +195,14 @@ namespace DiGi.User.WebAPI.Classes
         /// </summary>
         /// <param name="userAccessTokenParameter">The name, lifetime and scope of the new token; a scope omitted or null gives <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>An <see cref="IActionResult"/> containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored.</returns>
+        /// <returns>An <see cref="IActionResult"/> containing the secret and the token description; 400 for a missing or too long name, a lifetime out of range or an unknown scope; 409 when the user already holds the maximum; 401 without a session; 500 when the token could not be stored. A call with the subject header of an AI model answers 403 <c>NotForModels</c>.</returns>
         [HttpPost("accesstokens", Name = $"{nameof(UserController)}_{nameof(CreateAccessTokenAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAccessTokenAsync([FromBody] UserAccessTokenParameter? userAccessTokenParameter, CancellationToken cancellationToken = default)
@@ -205,6 +213,12 @@ namespace DiGi.User.WebAPI.Classes
             if (string.IsNullOrWhiteSpace(userEmail))
             {
                 return Unauthorized();
+            }
+
+            // Any value closes the route: a model never reads, creates or revokes a token.
+            if (Request.Headers.ContainsKey(Constants.Session.SubjectHeaderName))
+            {
+                return Forbidden("NotForModels", "An AI model cannot do this.");
             }
 
             string? name = userAccessTokenParameter?.Name?.Trim();
@@ -268,13 +282,14 @@ namespace DiGi.User.WebAPI.Classes
         /// </summary>
         /// <param name="id">The identifier of the token.</param>
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>An <see cref="IActionResult"/>: 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session.</returns>
+        /// <returns>An <see cref="IActionResult"/>: 200 when the token was revoked, 400 without an identifier, 404 when no active token of this user has it, 401 without a session. A call with the subject header of an AI model answers 403 <c>NotForModels</c>.</returns>
         [HttpDelete("accesstokens", Name = $"{nameof(UserController)}_{nameof(RevokeAccessTokenAsync)}")]
         [ApiExplorerSettings(IgnoreApi = false)]
         [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> RevokeAccessTokenAsync([FromQuery(Name = "id")] Guid? id, CancellationToken cancellationToken = default)
         {
@@ -284,6 +299,12 @@ namespace DiGi.User.WebAPI.Classes
             if (string.IsNullOrWhiteSpace(userEmail))
             {
                 return Unauthorized();
+            }
+
+            // Any value closes the route: a model never reads, creates or revokes a token.
+            if (Request.Headers.ContainsKey(Constants.Session.SubjectHeaderName))
+            {
+                return Forbidden("NotForModels", "An AI model cannot do this.");
             }
 
             // Nullable binding on purpose: an absent or unreadable id must be refused rather than read as Guid.Empty.

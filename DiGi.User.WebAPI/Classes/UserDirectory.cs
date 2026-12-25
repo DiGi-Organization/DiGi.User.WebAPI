@@ -4,6 +4,7 @@ using DiGi.User.PostgreSQL.Classes;
 using Npgsql;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -108,6 +109,31 @@ namespace DiGi.User.WebAPI.Classes
             {
                 Serilog.Modify.Log(exception, "{Type}: the shared data switch of the account {UserId} could not be read", nameof(UserDirectory), userId);
                 return false;
+            }
+        }
+
+        /// <inheritdoc/>
+        public async Task<List<NodeAccessToken>?> NodeAccessTokensAsync(int? userId = null, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (userPostgreSQLConverter.ConnectionData is null)
+            {
+                return null;
+            }
+
+            try
+            {
+                List<(int UserId, string Email, DiGi.User.Classes.UserAccessToken UserAccessToken)>? values = await userPostgreSQLConverter.GetUserAccessTokensByScopesAsync([DiGi.WebAPI.Constants.AccessTokenScope.NodeRead, DiGi.WebAPI.Constants.AccessTokenScope.NodeRun], userId, commandTimeout, cancellationToken);
+
+                return values is null ? null : [.. values.Select(x => new NodeAccessToken(x.UserAccessToken.Id, x.UserId, x.Email, x.UserAccessToken.Name, x.UserAccessToken.Scope, x.UserAccessToken.CreatedAt))];
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException or TimeoutException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: the access tokens could not be read", nameof(UserDirectory));
+                return null;
             }
         }
     }
