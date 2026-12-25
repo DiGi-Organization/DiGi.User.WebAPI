@@ -21,7 +21,7 @@ namespace DiGi.User.WebAPI.Constants
         public const int ActiveTokenCount_Maximum = 10;
 
         /// <summary>
-        /// The lifetime, in days, of a token created without one.
+        /// The lifetime, in days, of a token created without one, unless its scope allows less.
         /// </summary>
         public const int LifetimeDays_Default = 90;
 
@@ -29,6 +29,11 @@ namespace DiGi.User.WebAPI.Constants
         /// The longest lifetime, in days, a token can be created with. Every token expires.
         /// </summary>
         public const int LifetimeDays_Maximum = 365;
+
+        /// <summary>
+        /// The longest lifetime, in days, of a token that can start runs (<see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRun"/>), and the lifetime of one created without a lifetime.
+        /// </summary>
+        public const int LifetimeDays_Maximum_NodeRun = 30;
 
         /// <summary>
         /// The longest name a token can be given, in characters.

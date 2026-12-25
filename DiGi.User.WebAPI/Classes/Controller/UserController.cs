@@ -182,8 +182,8 @@ namespace DiGi.User.WebAPI.Classes
         }
 
         /// <summary>
-        /// Creates a personal access token for the authenticated user: a long-lived, revocable credential limited to one scope - <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>, the default when the body omits it, or <see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRead"/> - for a script or an AI model to read data as this user without the one-hour session.
-        /// <para>The secret is returned once, in <c>Token</c>, and never again: only its SHA-256 hash is stored (<see cref="Query.AccessTokenHash(string?)"/>). Every token expires - after <see cref="Constants.AccessToken.LifetimeDays_Default"/> days unless the body asks for 1 to <see cref="Constants.AccessToken.LifetimeDays_Maximum"/> - and a user holds at most <see cref="Constants.AccessToken.ActiveTokenCount_Maximum"/> active tokens.</para>
+        /// Creates a personal access token for the authenticated user: a long-lived, revocable credential limited to one scope - <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>, the default when the body omits it, <see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRead"/> or <see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRun"/> - for a script or an AI model to act as this user without the one-hour session.
+        /// <para>The secret is returned once, in <c>Token</c>, and never again: only its SHA-256 hash is stored (<see cref="Query.AccessTokenHash(string?)"/>). Every token expires - after <see cref="Constants.AccessToken.LifetimeDays_Default"/> days unless the body asks for 1 to <see cref="Constants.AccessToken.LifetimeDays_Maximum"/>; a <see cref="DiGi.WebAPI.Constants.AccessTokenScope.NodeRun"/> token after, and for at most, <see cref="Constants.AccessToken.LifetimeDays_Maximum_NodeRun"/> days - and a user holds at most <see cref="Constants.AccessToken.ActiveTokenCount_Maximum"/> active tokens.</para>
         /// <para>Session only (<c>[Authorize]</c>): a personal access token can never create another.</para>
         /// </summary>
         /// <param name="userAccessTokenParameter">The name, lifetime and scope of the new token; a scope omitted or null gives <see cref="DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead"/>.</param>
@@ -213,16 +213,18 @@ namespace DiGi.User.WebAPI.Classes
                 return BadRequest(new { Message = $"Give the token a name of 1 to {Constants.AccessToken.NameMaxLength} characters." });
             }
 
-            int days = userAccessTokenParameter?.Days ?? Constants.AccessToken.LifetimeDays_Default;
-            if (days < 1 || days > Constants.AccessToken.LifetimeDays_Maximum)
-            {
-                return BadRequest(new { Message = $"The lifetime must be 1 to {Constants.AccessToken.LifetimeDays_Maximum} days." });
-            }
-
             string scope = userAccessTokenParameter?.Scope ?? DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead;
-            if (scope != DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead && scope != DiGi.WebAPI.Constants.AccessTokenScope.NodeRead)
+            if (scope is not (DiGi.WebAPI.Constants.AccessTokenScope.OrtoAreaRead or DiGi.WebAPI.Constants.AccessTokenScope.NodeRead or DiGi.WebAPI.Constants.AccessTokenScope.NodeRun))
             {
                 return BadRequest(new { Message = "Unknown scope." });
+            }
+
+            int lifetimeDays_Maximum = scope == DiGi.WebAPI.Constants.AccessTokenScope.NodeRun ? Constants.AccessToken.LifetimeDays_Maximum_NodeRun : Constants.AccessToken.LifetimeDays_Maximum;
+
+            int days = userAccessTokenParameter?.Days ?? Math.Min(Constants.AccessToken.LifetimeDays_Default, lifetimeDays_Maximum);
+            if (days < 1 || days > lifetimeDays_Maximum)
+            {
+                return BadRequest(new { Message = $"The lifetime must be 1 to {lifetimeDays_Maximum} days." });
             }
 
             List<UserAccessToken>? userAccessTokens = await userPostgreSQLConverter.GetUserAccessTokensAsync(userEmail, cancellationToken: cancellationToken);

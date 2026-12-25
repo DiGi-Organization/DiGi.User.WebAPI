@@ -33,7 +33,7 @@ public const int ActiveTokenCount_Maximum = 10;
 
 ## AccessToken\.LifetimeDays\_Default Field
 
-The lifetime, in days, of a token created without one\.
+The lifetime, in days, of a token created without one, unless its scope allows less\.
 
 ```csharp
 public const int LifetimeDays_Default = 90;
@@ -50,6 +50,19 @@ The longest lifetime, in days, a token can be created with\. Every token expires
 
 ```csharp
 public const int LifetimeDays_Maximum = 365;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum_NodeRun'></a>
+
+## AccessToken\.LifetimeDays\_Maximum\_NodeRun Field
+
+The longest lifetime, in days, of a token that can start runs \([DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderun 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun')\), and the lifetime of one created without a lifetime\.
+
+```csharp
+public const int LifetimeDays_Maximum_NodeRun = 30;
 ```
 
 #### Field Value

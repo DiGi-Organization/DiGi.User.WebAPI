@@ -215,7 +215,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## UserAccessTokenParameter\.Days Property
 
-Gets or sets the lifetime of the token in days, from 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum'); null for [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default')\.
+Gets or sets the lifetime of the token in days, from 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum'), or to [LifetimeDays\_Maximum\_NodeRun](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum_NodeRun 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum\_NodeRun') for a [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderun 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun') token; null for [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default'), or for the scope's longest where that is shorter\.
 
 ```csharp
 public System.Nullable<int> Days { get; set; }
@@ -319,6 +319,41 @@ Implements [EmailAsync\(string, string, CancellationToken\)](https://learn.micro
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The owner's email, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for another scope\.
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken)'></a>
+
+## UserAccessTokenValidator\.IdentityAsync\(string, IReadOnlyCollection\<string\>, CancellationToken\) Method
+
+Resolves the personal access token in an `Authorization: Bearer` header to its owner and to the token itself, for a route that takes more than one scope or that has to know which token called\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.WebAPI.Classes.AccessTokenIdentity?> IdentityAsync(string? authorizationHeader, System.Collections.Generic.IReadOnlyCollection<string> scopes, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).authorizationHeader'></a>
+
+`authorizationHeader` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The value of the request's `Authorization` header, or null\.
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).scopes'></a>
+
+`scopes` [System\.Collections\.Generic\.IReadOnlyCollection&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlycollection-1 'System\.Collections\.Generic\.IReadOnlyCollection\`1')
+
+The scopes the calling route accepts; a token issued for none of them is refused\.
+
+<a name='DiGi.User.WebAPI.Classes.UserAccessTokenValidator.IdentityAsync(string,System.Collections.Generic.IReadOnlyCollection_string_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the lookup\.
+
+Implements [IdentityAsync\(string, IReadOnlyCollection&lt;string&gt;, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.interfaces.iaccesstokenvalidator.identityasync#digi-webapi-interfaces-iaccesstokenvalidator-identityasync(system-string-system-collections-generic-ireadonlycollection{system-string}-system-threading-cancellationtoken) 'DiGi\.WebAPI\.Interfaces\.IAccessTokenValidator\.IdentityAsync\(System\.String,System\.Collections\.Generic\.IReadOnlyCollection\{System\.String\},System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.WebAPI\.Classes\.AccessTokenIdentity](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.accesstokenidentity 'DiGi\.WebAPI\.Classes\.AccessTokenIdentity')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The identity, or null when the header holds no personal access token, or the token is unknown, expired, revoked or issued for none of the accepted scopes\.
 
 <a name='DiGi.User.WebAPI.Classes.UserController'></a>
 
@@ -442,9 +477,9 @@ An [Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us
 
 ## UserController\.CreateAccessTokenAsync\(UserAccessTokenParameter, CancellationToken\) Method
 
-Creates a personal access token for the authenticated user: a long\-lived, revocable credential limited to one scope \- [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead'), the default when the body omits it, or [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead') \- for a script or an AI model to read data as this user without the one\-hour session\.
+Creates a personal access token for the authenticated user: a long\-lived, revocable credential limited to one scope \- [DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.ortoarearead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.OrtoAreaRead'), the default when the body omits it, [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderead 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRead') or [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderun 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun') \- for a script or an AI model to act as this user without the one\-hour session\.
 
-The secret is returned once, in `Token`, and never again: only its SHA-256 hash is stored ([AccessTokenHash\(string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.AccessTokenHash(string) 'DiGi\.User\.WebAPI\.Query\.AccessTokenHash\(string\)')). Every token expires - after [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default') days unless the body asks for 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum') - and a user holds at most [ActiveTokenCount\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.ActiveTokenCount_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.ActiveTokenCount\_Maximum') active tokens.
+The secret is returned once, in `Token`, and never again: only its SHA-256 hash is stored ([AccessTokenHash\(string\)](DiGi.User.WebAPI.md#DiGi.User.WebAPI.Query.AccessTokenHash(string) 'DiGi\.User\.WebAPI\.Query\.AccessTokenHash\(string\)')). Every token expires - after [LifetimeDays\_Default](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Default 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Default') days unless the body asks for 1 to [LifetimeDays\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum'); a [DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.accesstokenscope.noderun 'DiGi\.WebAPI\.Constants\.AccessTokenScope\.NodeRun') token after, and for at most, [LifetimeDays\_Maximum\_NodeRun](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.LifetimeDays_Maximum_NodeRun 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.LifetimeDays\_Maximum\_NodeRun') days - and a user holds at most [ActiveTokenCount\_Maximum](DiGi.User.WebAPI.Constants.md#DiGi.User.WebAPI.Constants.AccessToken.ActiveTokenCount_Maximum 'DiGi\.User\.WebAPI\.Constants\.AccessToken\.ActiveTokenCount\_Maximum') active tokens.
 
 Session only (`[Authorize]`): a personal access token can never create another.
 

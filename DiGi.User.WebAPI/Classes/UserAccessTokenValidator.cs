@@ -1,7 +1,10 @@
+using DiGi.User.Classes;
 using DiGi.User.PostgreSQL.Classes;
+using DiGi.WebAPI.Classes;
 using DiGi.WebAPI.Interfaces;
 using Npgsql;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,6 +47,39 @@ namespace DiGi.User.WebAPI.Classes
                 }
 
                 return email;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException or TimeoutException)
+            {
+                Serilog.Modify.Log(exception, "{Type}: personal access token lookup failed", nameof(UserAccessTokenValidator));
+                return null;
+            }
+        }
+
+        /// <inheritdoc/>
+        public async Task<AccessTokenIdentity?> IdentityAsync(string? authorizationHeader, IReadOnlyCollection<string> scopes, CancellationToken cancellationToken = default)
+        {
+            string? accessTokenString = Query.AccessTokenString(authorizationHeader);
+            if (accessTokenString is null || scopes is null || scopes.Count == 0)
+            {
+                return null;
+            }
+
+            string? tokenHash = Query.AccessTokenHash(accessTokenString);
+
+            try
+            {
+                (string Email, UserAccessToken UserAccessToken)? userAccessTokenOwner = await userPostgreSQLConverter.GetUserAccessTokenOwnerAsync(tokenHash, scopes, cancellationToken: cancellationToken);
+                if (userAccessTokenOwner is not (string email, UserAccessToken userAccessToken) || userAccessToken.Scope is not string scope)
+                {
+                    Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "{Type}: personal access token refused for scopes {Scopes}", nameof(UserAccessTokenValidator), string.Join(", ", scopes));
+                    return null;
+                }
+
+                return new AccessTokenIdentity(email, userAccessToken.Id, userAccessToken.Name, scope);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
