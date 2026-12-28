@@ -128,7 +128,8 @@ namespace DiGi.User.WebAPI
             serviceCollection.AddAuthorization();
 
             // Converters are registered by concrete type so a controller can inject UserPostgreSQLConverter directly,
-            // matching DiGi.GIS.WebAPI.Modify.InitializeAsync. The configuration is read beside this extension, never
+            // matching DiGi.GIS.WebAPI.Modify.InitializeAsync. Other extensions of the service host resolve it by that
+            // type too, to read accounts. The configuration is read beside this extension, never
             // beside DiGi.User.PostgreSQL.dll: the service host loads every extension into one load context, so that
             // shared assembly comes from the first extension folder that ships it - extensions\gis since
             // DiGi-Organization/DiGi.GIS.WebAPI#114 - and no login worked (DiGi-Organization/DiGi.User.WebAPI#12).
@@ -158,10 +159,6 @@ namespace DiGi.User.WebAPI
             // of other extensions that take this validator do, for the scope they name. A converter without connection
             // data makes every lookup answer null, so the tokens deny by default like login does.
             serviceCollection.AddSingleton<DiGi.WebAPI.Interfaces.IAccessTokenValidator>(serviceProvider => new Classes.UserAccessTokenValidator(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
-
-            // DiGi.Node reads accounts only through this directory. Without it every node route of a user
-            // answers 503.
-            serviceCollection.AddSingleton<DiGi.Node.Interfaces.IUserDirectory>(serviceProvider => new Classes.UserDirectory(serviceProvider.GetRequiredService<UserPostgreSQLConverter>()));
         }
     }
 }
